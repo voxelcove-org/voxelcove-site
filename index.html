@@ -105,7 +105,7 @@ header{position:sticky;top:0;z-index:60;background:rgba(57,92,70,.97);backdrop-f
 .add.done{background:var(--yellow);color:var(--green-deep)}
 
 /* ===== 定制区 ===== */
-.custom{max-width:1360px;margin:0 auto 46px;padding:0 26px}
+.custom{max-width:1360px;margin:0 auto 46px;padding:0 26px;scroll-margin-top:90px}
 .custom-head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap}
 .custom-head h2{font-size:36px;font-weight:800;letter-spacing:-.5px}
 .custom-head h2 i{font-style:normal;color:var(--green)}
@@ -1101,7 +1101,14 @@ function renderCustomCart(){
     const text = ['3C3U 物资商店 · 定制需求', '', ...customState.picks.map(p => `- ${p.name} × ${p.qty}`), '',
       '价格：请联系群主确认', '下单请私信群主或管理员，附上玩家 ID 与坐标。'].join('\n');
     try { await navigator.clipboard.writeText(text); toast('定制需求已复制，去问群主报价吧'); }
-    catch (e) { toast('复制失败，请手动选择文本'); }
+    catch (e) {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); toast('定制需求已复制，去问群主报价吧'); }
+      catch (e2) { toast('复制失败，请手动选择文本'); }
+      ta.remove();
+    }
   };
 }
 function renderCustom(){
