@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'self'; form-action 'self'; frame-ancestors 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>定制专区 | 3C3U 物资商店</title>
+<link rel="shortcut icon" href="icon.png">
+<style>
+
+:root{
+  --green:#395c46;
+  --green-deep:#1c2d23;
+  --green-dark:#273e34;
+  --yellow:#fedd67;
+  --cream:#eeedeb;
+  --ink:#0b1510;
+  --line:rgba(11,21,16,.12);
+  --radius:22px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:"Chennai","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  background:var(--cream);color:var(--ink);-webkit-font-smoothing:antialiased;
+}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+
+/* ===== 顶部滚动公告 ===== */
+.ticker{background:var(--green-deep);color:#dfe9e2;font-size:13px;overflow:hidden;white-space:nowrap;padding:8px 0}
+.ticker span{display:inline-block;padding-left:100%;animation:scroll 26s linear infinite}
+.ticker b{color:var(--yellow)}
+@keyframes scroll{to{transform:translateX(-100%)}}
+
+/* ===== 导航 ===== */
+header{position:sticky;top:0;z-index:60;background:rgba(57,92,70,.97);backdrop-filter:blur(10px);color:#fff}
+.nav{max-width:1360px;margin:0 auto;padding:0 26px;height:74px;display:flex;align-items:center;gap:28px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:.5px}
+.logo .dot{width:34px;height:34px;border-radius:11px;background:var(--yellow);display:grid;place-items:center;color:var(--green-deep);font-size:19px}
+.menu{display:flex;gap:26px;font-size:14.5px;margin-left:8px}
+.menu a{opacity:.82;padding:6px 0;border-bottom:2px solid transparent;transition:.18s}
+.menu a:hover,.menu a.on{opacity:1;border-color:var(--yellow)}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:14px}
+.search-box{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.14);border-radius:999px;padding:8px 16px;width:230px}
+.search-box input{background:none;border:none;outline:none;color:#fff;font-size:14px;width:100%}
+.search-box input::placeholder{color:rgba(255,255,255,.65)}
+.cart-btn{position:relative;background:var(--yellow);color:var(--green-deep);font-weight:700;font-size:14px;border-radius:999px;padding:10px 18px;display:flex;align-items:center;gap:8px}
+.badge{position:absolute;top:-6px;right:-6px;min-width:21px;height:21px;border-radius:999px;background:#e2503c;color:#fff;font-size:12px;display:grid;place-items:center;font-weight:700}
+
+/* ===== Hero ===== */
+.hero{background:var(--green);color:#fff;padding:54px 0 84px;position:relative;overflow:hidden}
+.hero .wrap{max-width:1360px;margin:0 auto;padding:0 26px;display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center}
+.hero .year{font-style:italic;font-size:26px;opacity:.55;letter-spacing:2px}
+.hero h1{font-size:64px;line-height:1.02;font-weight:800;margin:10px 0 18px;letter-spacing:-1px}
+.hero h1 em{font-style:normal;color:var(--yellow)}
+.hero p{font-size:15.5px;line-height:1.85;opacity:.9;max-width:520px}
+.hero-tags{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 28px}
+.hero-tags span{border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:7px 15px;font-size:13px;color:#eaf2ec}
+.hero-cta{display:flex;gap:14px;align-items:center}
+.btn-main{background:var(--yellow);color:var(--green-deep);font-weight:800;border-radius:999px;padding:14px 30px;font-size:15px;transition:.18s}
+.btn-main:hover{transform:translateY(-2px)}
+.btn-ghost{border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:13px 24px;font-size:14.5px;color:#fff}
+.hero-art{position:relative;height:340px}
+.hero-art .blob{position:absolute;inset:auto 0 0 auto;width:330px;height:330px;background:var(--yellow);border-radius:50%;right:24px;bottom:6px}
+.hero-art img{position:absolute;width:190px;filter:drop-shadow(0 20px 26px rgba(0,0,0,.28))}
+.hero-art img:nth-child(2){left:22px;top:6px;transform:rotate(-8deg)}
+.hero-art img:nth-child(3){left:150px;top:92px;width:210px;transform:rotate(6deg)}
+.hero-art img:nth-child(4){right:10px;top:24px;width:150px;transform:rotate(12deg)}
+
+/* ===== 服务条 ===== */
+.service{background:var(--green-deep);color:#cfdcd3;font-size:13.5px}
+.service .wrap{max-width:1360px;margin:0 auto;padding:16px 26px;display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.service b{color:var(--yellow)}
+
+/* ===== 商品区 ===== */
+.shop{max-width:1360px;margin:0 auto;padding:56px 26px 30px}
+.shop-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.shop-head h2{font-size:40px;font-weight:800;letter-spacing:-.5px}
+.shop-head h2 i{font-style:normal;color:var(--green)}
+.shop-head p{font-size:14px;color:#5c6b62;margin-top:6px}
+.count{font-size:14px;color:#5c6b62}
+.count b{color:var(--green);font-size:16px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin:26px 0 8px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:10px 20px;font-size:14px;font-weight:600;color:#33443a;transition:.16s}
+.chip:hover{border-color:var(--green)}
+.chip.on{background:var(--green);border-color:var(--green);color:#fff}
+.chip .n{opacity:.6;font-weight:500;margin-left:6px;font-size:12.5px}
+
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:26px}
+.card{background:#fff;border-radius:var(--radius);padding:16px 16px 18px;display:flex;flex-direction:column;transition:.2s;border:1px solid transparent}
+.card:hover{transform:translateY(-4px);border-color:rgba(57,92,70,.25);box-shadow:0 18px 34px rgba(28,45,35,.12)}
+.card .pic{background:#f4f3ef;border-radius:16px;height:186px;display:grid;place-items:center;overflow:hidden;position:relative}
+.card .pic img{max-width:88%;max-height:150px;object-fit:contain;transition:.25s}
+.card:hover .pic img{transform:scale(1.06)}
+.tag-new{position:absolute;left:10px;top:10px;background:var(--yellow);color:var(--green-deep);font-size:11.5px;font-weight:800;border-radius:999px;padding:4px 10px}
+.tag-cat{display:inline-block;font-size:11.5px;color:#7a8880;margin:14px 0 4px;letter-spacing:.5px}
+.card h3{font-size:15.5px;font-weight:700;line-height:1.4;min-height:44px}
+.price-row{display:flex;align-items:flex-end;justify-content:space-between;margin-top:auto;padding-top:12px}
+.price{font-size:22px;font-weight:800;color:var(--green-deep)}
+.price small{font-size:12px;font-weight:600;color:#8b968f;margin-left:3px}
+.price-sub{font-size:11.5px;color:#8b968f;margin-top:2px;line-height:1.5}
+.add{width:38px;height:38px;border-radius:12px;background:var(--green);color:#fff;font-size:20px;line-height:1;display:grid;place-items:center;transition:.16s}
+.add:hover{background:var(--green-deep)}
+.add.done{background:var(--yellow);color:var(--green-deep)}
+
+/* ===== 定制区 ===== */
+.custom{max-width:1360px;margin:0 auto 46px;padding:0 26px;scroll-margin-top:90px}
+.custom-head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.custom-head h2{font-size:36px;font-weight:800;letter-spacing:-.5px}
+.custom-head h2 i{font-style:normal;color:var(--green)}
+.custom-head p{font-size:14px;color:#5c6b62;margin-top:6px;line-height:1.7}
+.custom-head p b{color:var(--green)}
+.custom-search{width:360px;max-width:100%;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:11px 18px}
+.custom-search input{border:none;outline:none;font-size:14px;width:100%;background:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.chip-item{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;font-size:13px;color:#3c4e44;transition:.15s}
+.chip-item:hover{border-color:var(--green);color:var(--green-deep)}
+.chip-item.picked{background:var(--green);border-color:var(--green);color:#fff}
+.more-row{display:flex;justify-content:center;margin-top:18px}
+.more-row button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:10px 26px;font-size:14px;font-weight:600}
+.more-row button:hover{border-color:var(--green)}
+.custom-cart{display:none;margin-top:26px;border-radius:var(--radius);background:var(--green-deep);color:#e6efe9;padding:22px 24px}
+.custom-cart.on{display:block}
+.custom-cart h4{color:var(--yellow);font-size:15px;margin-bottom:10px}
+.cc-item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:13.5px}
+.cc-item .nm{flex:1}
+.cc-item button{width:25px;height:25px;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:14px;line-height:1;display:grid;place-items:center}
+.cc-item button:hover{background:rgba(255,255,255,.3)}
+.cc-item .q{min-width:22px;text-align:center}
+.custom-foot{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:16px;flex-wrap:wrap}
+.custom-foot .note{font-size:13px;line-height:1.7;opacity:.9;max-width:640px}
+.custom-foot .note b{color:var(--yellow)}
+.btn-copy-order{background:var(--yellow);color:var(--green-deep);font-weight:800;border-radius:12px;padding:12px 22px;font-size:14px}
+.btn-copy-order:hover{transform:translateY(-2px)}
+/* ===== 规则区 ===== */
+.rules{max-width:1360px;margin:30px auto 70px;padding:0 26px;display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.rule{background:var(--green-deep);color:#e6efe9;border-radius:var(--radius);padding:24px 22px}
+.rule h4{font-size:15px;margin-bottom:10px;color:var(--yellow)}
+.rule p{font-size:13.5px;line-height:1.8;opacity:.88}
+
+/* ===== 页脚 ===== */
+footer{background:var(--green);color:#dce8e1;padding:46px 0 24px}
+footer .wrap{max-width:1360px;margin:0 auto;padding:0 26px;display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:30px}
+footer h5{font-size:14px;color:var(--yellow);margin-bottom:14px;letter-spacing:.5px}
+footer li{list-style:none;font-size:13.5px;opacity:.85;margin-bottom:9px}
+.socket{text-align:center;font-size:12.5px;opacity:.6;margin-top:36px;padding-top:18px;border-top:1px solid rgba(255,255,255,.14)}
+/* QQ 群加入链接 */
+a.qq-link{color:var(--yellow);font-weight:700;border-bottom:1px solid rgba(254,221,103,.5);padding-bottom:1px;transition:.18s}
+a.qq-link:hover{border-bottom-color:var(--yellow);opacity:1}
+.ticker a.qq-link{color:var(--yellow)}
+footer a.qq-link{font-size:13.5px}
+
+/* ===== 购物车抽屉 ===== */
+.overlay{position:fixed;inset:0;background:rgba(11,21,16,.42);opacity:0;pointer-events:none;transition:.25s;z-index:80}
+.overlay.on{opacity:1;pointer-events:auto}
+.cart{position:fixed;top:0;right:0;height:100%;width:420px;max-width:92vw;background:#fff;z-index:90;transform:translateX(105%);transition:.3s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column}
+.cart.on{transform:none}
+.cart-head{display:flex;align-items:center;justify-content:space-between;padding:24px 24px 16px;border-bottom:1px solid var(--line)}
+.cart-head h3{font-size:19px}
+.cart-head button{font-size:26px;line-height:1;color:#7c8a81}
+.cart-body{flex:1;overflow:auto;padding:10px 18px}
+.empty{text-align:center;color:#96a29b;font-size:14px;padding:70px 0}
+.ci{display:flex;gap:12px;padding:14px 6px;border-bottom:1px solid var(--line)}
+.ci img{width:64px;height:64px;object-fit:contain;background:#f4f3ef;border-radius:12px;flex:none}
+.ci-main{flex:1;min-width:0}
+.ci-main h4{font-size:14px;font-weight:700;line-height:1.35}
+.ci-main .sub{font-size:12px;color:#8b968f;margin-top:3px}
+.ci-row{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+.qty{display:flex;align-items:center;gap:10px;background:#f3f4f2;border-radius:999px;padding:3px 6px}
+.qty button{width:22px;height:22px;border-radius:50%;background:#fff;font-size:14px;line-height:1;display:grid;place-items:center;border:1px solid var(--line)}
+.qty span{font-size:13.5px;min-width:16px;text-align:center}
+.ci-price{font-size:14.5px;font-weight:800;color:var(--green-deep)}
+.cart-foot{border-top:1px solid var(--line);padding:18px 22px 24px;background:#fafaf8}
+.cart-foot .line{display:flex;justify-content:space-between;font-size:13.5px;color:#63726a;margin-bottom:8px}
+.cart-foot .total{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;margin:12px 0 16px}
+.cart-foot .total b{font-size:30px;color:var(--green-deep)}
+.order-btn{width:100%;background:var(--green);color:#fff;font-weight:800;border-radius:16px;padding:16px;font-size:15.5px;transition:.16s}
+.order-btn:disabled{background:#cfd6d1;color:#8d9992;cursor:not-allowed}
+.order-btn:not(:disabled):hover{background:var(--green-deep)}
+.hint{text-align:center;font-size:12px;color:#96a29b;margin-top:10px}
+
+/* ===== 下单弹窗 ===== */
+.modal{position:fixed;inset:0;z-index:100;display:none;place-items:center;padding:24px}
+.modal.on{display:grid}
+.modal-card{background:#fff;border-radius:24px;width:640px;max-width:100%;max-height:90vh;overflow:auto;padding:28px}
+.modal-card h3{font-size:21px;margin-bottom:6px}
+.modal-card .tip{font-size:13px;color:#7c8a81;margin-bottom:20px}
+.f-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.f-field{display:flex;flex-direction:column;gap:6px}
+.f-field label{font-size:12.5px;font-weight:700;color:#4a5b51}
+.f-field input,.f-field select,.f-field textarea{
+  border:1px solid var(--line);border-radius:12px;padding:11px 13px;font-size:14px;font-family:inherit;outline:none;background:#fafaf8
+}
+.f-field input:focus,.f-field select:focus,.f-field textarea:focus{border-color:var(--green);background:#fff}
+.f-field input:disabled{background:#eef0ed;color:#9aa59f;cursor:not-allowed}
+.f-field.off label{color:#a8b2ac}
+.f-field.off label::after{content:'（自取无需填）';font-weight:500;color:#b3bcb6}
+.fee-box{background:#f4f7f4;border:1px dashed rgba(57,92,70,.4);border-radius:14px;padding:14px 16px;font-size:13.5px;line-height:1.9;color:#3c4e44;margin-bottom:14px}
+.fee-box b{color:var(--green-deep)}
+.order-text{width:100%;min-height:150px;border:1px solid var(--line);border-radius:14px;padding:14px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.65;background:#fafaf8;resize:vertical}
+.modal-actions{display:flex;gap:12px;margin-top:18px}
+.modal-actions .btn-main{flex:1;text-align:center}
+.modal-actions .btn-cancel{flex:none;border:1px solid var(--line);border-radius:999px;padding:14px 24px;font-size:14.5px;color:#4a5b51}
+.toast{position:fixed;left:50%;bottom:36px;transform:translate(-50%,20px);background:var(--green-deep);color:#fff;font-size:14px;padding:13px 24px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;z-index:120}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+@media(max-width:1180px){
+  .grid{grid-template-columns:repeat(3,1fr)}
+  .hero h1{font-size:50px}
+  .rules{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:820px){
+  .menu,.search-box{display:none}
+  .hero .wrap{grid-template-columns:1fr}
+  .hero-art{height:250px}
+  .grid{grid-template-columns:repeat(2,1fr)}
+  footer .wrap{grid-template-columns:1fr 1fr}
+  .hero h1{font-size:40px}
+  .shop-head h2{font-size:30px}
+}
+
+/* ===== 定制页专用 ===== */
+.hero.small{padding:46px 0 58px}
+.hero.small .wrap.one{grid-template-columns:1fr}
+.hero.small h1{font-size:54px}
+.hero p b{color:var(--yellow)}
+.custom-search input:focus{outline:none}
+
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <a class="logo" href="index.html"><span class="dot">3</span>3C3U SHOP</a>
+    <nav class="menu">
+      <a href="index.html">返回商店</a>
+      <a href="index.html#rules">规则</a>
+      <a href="#custom">定制目录</a>
+    </nav>
+    <div class="nav-right">
+      <a class="cart-btn" href="https://qm.qq.com/q/MDcMoTjmkW" target="_blank" rel="noopener noreferrer">进群问价</a>
+    </div>
+  </div>
+</header>
+
+<section class="hero small">
+  <div class="wrap one">
+    <div>
+      <div class="year">3C3U · Custom Order</div>
+      <h1>定制<em>专区</em></h1>
+      <p>按 Minecraft 26.1.2 全物品整理，共 <b id="customTotal">0</b> 件。选好要的东西加入清单，把清单发给群主问价。</p>
+      <div class="hero-tags">
+        <span>全物品 · 6 大分类</span><span>价格联系群主确认</span><span>不参与满减</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<main class="shop" id="custom">
+  <div class="shop-head">
+    <div>
+      <h2>定制 <i>·</i> 全物品目录</h2>
+      <p>先选分类，再点物品加入定制清单；价格请联系群主确认。</p>
+    </div>
+    <div class="custom-search"><input id="customSearch" type="search" placeholder="搜索物品，如：钻石 / 鞘翅 / 附魔"></div>
+  </div>
+
+  <div class="filters" id="customCats"></div>
+  <div class="chips" id="customChips"></div>
+  <div class="more-row" id="customMore"><button id="customMoreBtn">加载更多</button></div>
+
+  <div class="custom-cart" id="customCart"></div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <a class="logo" href="index.html"><span class="dot">3</span>3C3U SHOP</a>
+      <p style="font-size:13.5px;opacity:.85;margin-top:12px;line-height:1.8">3C3U.org 官方物资商店<br>服务器物资一站买齐，管理员亲自配送。</p>
+    </div>
+    <div><h5>商店</h5><ul><li><a href="index.html">全部商品</a></li><li><a href="custom.html">定制物品</a></li></ul></div>
+    <div><h5>帮助</h5><ul><li><a href="index.html#rules">起送与配送规则</a></li><li>定制价格联系群主</li></ul></div>
+    <div><h5>联系</h5><ul><li>QQ 群：<a class="qq-link" href="https://qm.qq.com/q/MDcMoTjmkW" target="_blank" rel="noopener noreferrer">3c3u Sour Shop · 点击加入</a></li><li>下单请私信群主或管理员</li></ul></div>
+  </div>
+  <div class="socket">© 2026 3C3U SHOP · 定制专区</div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const CATS = ["方块","工具装备","食物","药水附魔","材料","其他"];
+const CUSTOM_ITEMS = [["矮草丛",0],["矮枯草丛",0],["爱心纹样陶片",4],["安山岩",0],["安山岩楼梯",0],["安山岩墙",0],["安山岩台阶",0],["鞍",1],["暗海晶石",0],["暗海晶石楼梯",0],["暗海晶石台阶",0],["白桦木",0],["白桦木按钮",0],["白桦木板",0],["白桦木船",5],["白桦木告示牌",0],["白桦木活板门",0],["白桦木楼梯",0],["白桦木门",0],["白桦木台阶",0],["白桦木压力板",0],["白桦木运输船",5],["白桦木栅栏",0],["白桦木栅栏门",0],["白桦木展示架",0],["白桦树苗",0],["白桦树苗盆栽",0],["白桦树叶",0],["白桦原木",0],["白色床",0],["白色带釉陶瓦",0],["白色地毯",0],["白色混凝土",0],["白色混凝土粉末",0],["白色蜡烛",0],["白色旗帜",0],["白色潜影盒",0],["白色染料",5],["白色染色玻璃",0],["白色染色玻璃板",0],["白色收纳袋",1],["白色陶瓦",0],["白色挽具",5],["白色羊毛",0],["白色郁金香",0],["白色郁金香盆栽",0],["斑驳的避雷针",0],["斑驳的雕纹铜块",0],["斑驳的切制铜块",0],["斑驳的切制铜楼梯",0],["斑驳的切制铜台阶",0],["斑驳的铜灯",0],["斑驳的铜灯笼",0],["斑驳的铜格栅",0],["斑驳的铜活板门",0],["斑驳的铜块",0],["斑驳的铜傀儡像",0],["斑驳的铜栏杆",0],["斑驳的铜链",0],["斑驳的铜门",0],["斑驳的铜箱子",0],["绊线",0],["绊线钩",0],["孢子花",0],["宝库",0],["爆裂紫颂果",2],["悲恸纹样陶片",4],["闭合的眼眸花",0],["闭合的眼眸花盆栽",0],["避雷针",0],["标靶",0],["滨菊",0],["滨菊盆栽",0],["冰",0],["波纹边旗帜图案",5],["玻璃",0],["玻璃板",0],["玻璃瓶",1],["不死图腾",3],["不祥旗帜",0],["不祥试炼钥匙",5],["不祥之瓶",3],["采矿纹样陶片",4],["苍白垂须",0],["苍白覆地苔藓",0],["苍白苔藓块",0],["苍白橡木",0],["苍白橡木按钮",0],["苍白橡木船",5],["苍白橡木告示牌",0],["苍白橡木活板门",0],["苍白橡木楼梯",0],["苍白橡木门",0],["苍白橡木木板",0],["苍白橡木台阶",0],["苍白橡木压力板",0],["苍白橡木原木",0],["苍白橡木运输船",5],["苍白橡木栅栏",0],["苍白橡木栅栏门",0],["苍白橡木展示架",0],["苍白橡树树苗",0],["苍白橡树树苗盆栽",0],["苍白橡树树叶",0],["草",0],["草方块",0],["测试方块",0],["测试实例方块",0],["插上白色蜡烛的蛋糕",0],["插上橙色蜡烛的蛋糕",0],["插上淡灰色蜡烛的蛋糕",0],["插上淡蓝色蜡烛的蛋糕",0],["插上粉红色蜡烛的蛋糕",0],["插上黑色蜡烛的蛋糕",0],["插上红色蜡烛的蛋糕",0],["插上黄绿色蜡烛的蛋糕",0],["插上黄色蜡烛的蛋糕",0],["插上灰色蜡烛的蛋糕",0],["插上蜡烛的蛋糕",0],["插上蓝色蜡烛的蛋糕",0],["插上绿色蜡烛的蛋糕",0],["插上品红色蜡烛的蛋糕",0],["插上青色蜡烛的蛋糕",0],["插上紫色蜡烛的蛋糕",0],["插上棕色蜡烛的蛋糕",0],["缠根泥土",0],["缠怨藤",0],["缠怨藤植株",0],["唱片残片",4],["唱片机",0],["潮涌核心",0],["沉重核心",0],["成书",1],["橙色床",0],["橙色带釉陶瓦",0],["橙色地毯",0],["橙色混凝土",0],["橙色混凝土粉末",0],["橙色蜡烛",0],["橙色旗帜",0],["橙色潜影盒",0],["橙色染料",5],["橙色染色玻璃",0],["橙色染色玻璃板",0],["橙色收纳袋",1],["橙色陶瓦",0],["橙色挽具",5],["橙色羊毛",0],["橙色郁金香",0],["橙色郁金香盆栽",0],["迟缓药水",3],["虫蚀雕纹石砖",0],["虫蚀裂纹石砖",0],["虫蚀深板岩",0],["虫蚀石头",0],["虫蚀石砖",0],["虫蚀苔石砖",0],["虫蚀药水",3],["虫蚀圆石",0],["垂钓纹样陶片",4],["垂根",0],["垂泪藤",0],["垂泪藤植株",0],["磁石",0],["磁石指针",5],["丛林木",0],["丛林木按钮",0],["丛林木板",0],["丛林木船",5],["丛林木告示牌",0],["丛林木活板门",0],["丛林木楼梯",0],["丛林木门",0],["丛林木台阶",0],["丛林木压力板",0],["丛林木运输船",5],["丛林木栅栏",0],["丛林木栅栏门",0],["丛林木展示架",0],["丛林树苗",0],["丛林树苗盆栽",0],["丛林树叶",0],["丛林原木",0],["粗金",5],["粗金块",0],["粗铁",5],["粗铁块",0],["粗铜",5],["粗铜块",0],["粗制的药水",3],["打火石",1],["大型垂滴叶",0],["大型蕨",0],["大型紫晶芽",0],["淡灰色床",0],["淡灰色带釉陶瓦",0],["淡灰色地毯",0],["淡灰色混凝土",0],["淡灰色混凝土粉末",0],["淡灰色蜡烛",0],["淡灰色旗帜",0],["淡灰色潜影盒",0],["淡灰色染料",5],["淡灰色染色玻璃",0],["淡灰色染色玻璃板",0],["淡灰色收纳袋",1],["淡灰色陶瓦",0],["淡灰色挽具",5],["淡灰色羊毛",0],["淡蓝色床",0],["淡蓝色带釉陶瓦",0],["淡蓝色地毯",0],["淡蓝色混凝土",0],["淡蓝色混凝土粉末",0],["淡蓝色蜡烛",0],["淡蓝色旗帜",0],["淡蓝色潜影盒",0],["淡蓝色染料",5],["淡蓝色染色玻璃",0],["淡蓝色染色玻璃板",0],["淡蓝色收纳袋",1],["淡蓝色陶瓦",0],["淡蓝色挽具",5],["淡蓝色羊毛",0],["蛋糕",0],["地图",1],["灯笼",0],["滴水石块",0],["滴水石锥",0],["凋灵骷髅头颅",0],["凋灵玫瑰",0],["凋灵玫瑰盆栽",0],["雕刻南瓜",0],["雕纹红砂岩",0],["雕纹硫黄",0],["雕纹磨制黑石",0],["雕纹凝灰岩",0],["雕纹凝灰岩砖",0],["雕纹砂岩",0],["雕纹深板岩",0],["雕纹石英块",0],["雕纹石砖",0],["雕纹书架",0],["雕纹树脂砖块",0],["雕纹铜块",0],["雕纹下界砖块",0],["雕纹朱砂",0],["钓鱼竿",1],["调试棒",4],["丁香",0],["动力矿车",5],["动力铁轨",0],["洞穴空气",0],["洞穴藤蔓",0],["洞穴藤蔓植株",0],["毒马铃薯",2],["杜鹃花丛",0],["杜鹃花丛盆栽",0],["杜鹃树叶",0],["锻造模板",5],["锻造台",0],["堆肥桶",0],["盾牌",1],["恶魂之泪",4],["发光地衣",0],["发光浆果",2],["发酵蛛眼",4],["发射器",0],["方解石",0],["绯红菌",0],["绯红菌柄",0],["绯红菌核",0],["绯红菌盆栽",0],["绯红菌索",0],["绯红菌索盆栽",0],["绯红菌岩",0],["绯红木按钮",0],["绯红木板",0],["绯红木告示牌",0],["绯红木活板门",0],["绯红木楼梯",0],["绯红木门",0],["绯红木台阶",0],["绯红木压力板",0],["绯红木栅栏",0],["绯红木栅栏门",0],["绯红木展示架",0],["粉红色床",0],["粉红色带釉陶瓦",0],["粉红色地毯",0],["粉红色花簇",0],["粉红色混凝土",0],["粉红色混凝土粉末",0],["粉红色蜡烛",0],["粉红色旗帜",0],["粉红色潜影盒",0],["粉红色染料",5],["粉红色染色玻璃",0],["粉红色染色玻璃板",0],["粉红色收纳袋",1],["粉红色陶瓦",0],["粉红色挽具",5],["粉红色羊毛",0],["粉红色郁金香",0],["粉红色郁金香盆栽",0],["风弹",4],["蜂巢",0],["蜂蜜块",0],["蜂蜜瓶",2],["蜂箱",0],["浮冰",0],["腐肉",4],["附魔金苹果",2],["附魔书",3],["附魔台",0],["附魔之瓶",3],["富饶纹样陶片",4],["覆地苔藓",0],["嘎枝之心",0],["甘蔗",0],["干草捆",0],["干海带",2],["干海带块",0],["高草丛",0],["高海草",0],["高枯草丛",0],["高炉",0],["告示牌",5],["耕地",0],["工作台",0],["弓",1],["弓箭纹样陶片",4],["骨粉",5],["骨块",0],["骨头",5],["刮削纹样陶片",5],["管珊瑚",0],["管珊瑚块",0],["管珊瑚扇",0],["灌木丛",0],["光灵箭",3],["鲑鱼桶",5],["诡异菌",0],["诡异菌柄",0],["诡异菌钓竿",1],["诡异菌核",0],["诡异菌盆栽",0],["诡异菌索",0],["诡异菌索盆栽",0],["诡异菌岩",0],["诡异木按钮",0],["诡异木板",0],["诡异木告示牌",0],["诡异木活板门",0],["诡异木楼梯",0],["诡异木门",0],["诡异木台阶",0],["诡异木压力板",0],["诡异木栅栏",0],["诡异木栅栏门",0],["诡异木展示架",0],["诡异疣块",0],["海草",0],["海带",0],["海带植株",0],["海龟蛋",0],["海龟壳",1],["海龟鳞甲",4],["海晶灯",0],["海晶砂粒",4],["海晶石",0],["海晶石楼梯",0],["海晶石墙",0],["海晶石台阶",0],["海晶石砖",0],["海晶石砖楼梯",0],["海晶石砖台阶",0],["海晶碎片",4],["海绵",0],["海泡菜",0],["海洋之心",4],["合成器",0],["河豚",2],["河豚桶",5],["黑色床",0],["黑色带釉陶瓦",0],["黑色地毯",0],["黑色混凝土",0],["黑色混凝土粉末",0],["黑色蜡烛",0],["黑色旗帜",0],["黑色潜影盒",0],["黑色染料",5],["黑色染色玻璃",0],["黑色染色玻璃板",0],["黑色收纳袋",1],["黑色陶瓦",0],["黑色挽具",5],["黑色羊毛",0],["黑石",0],["黑石楼梯",0],["黑石墙",0],["黑石台阶",0],["黑曜石",0],["红色床",0],["红色带釉陶瓦",0],["红色地毯",0],["红色混凝土",0],["红色混凝土粉末",0],["红色蜡烛",0],["红色蘑菇",0],["红色蘑菇方块",0],["红色蘑菇盆栽",0],["红色旗帜",0],["红色潜影盒",0],["红色染料",5],["红色染色玻璃",0],["红色染色玻璃板",0],["红色收纳袋",1],["红色陶瓦",0],["红色挽具",5],["红色下界砖块",0],["红色下界砖楼梯",0],["红色下界砖墙",0],["红色下界砖台阶",0],["红色羊毛",0],["红色郁金香",0],["红色郁金香盆栽",0],["红沙",0],["红砂岩",0],["红砂岩楼梯",0],["红砂岩墙",0],["红砂岩台阶",0],["红石比较器",0],["红石灯",0],["红石粉",4],["红石火把",0],["红石块",0],["红石矿石",0],["红石线",0],["红石中继器",0],["红树根",0],["红树木",0],["红树木按钮",0],["红树木板",0],["红树木船",5],["红树木告示牌",0],["红树木活板门",0],["红树木楼梯",0],["红树木门",0],["红树木台阶",0],["红树木压力板",0],["红树木运输船",5],["红树木栅栏",0],["红树木栅栏门",0],["红树木展示架",0],["红树树叶",0],["红树胎生苗",0],["红树胎生苗盆栽",0],["红树原木",0],["红砖",4],["红砖块",0],["红砖楼梯",0],["红砖墙",0],["红砖台阶",0],["胡萝卜",0],["胡萝卜钓竿",1],["花岗岩",0],["花岗岩楼梯",0],["花岗岩墙",0],["花岗岩台阶",0],["花盆",0],["画",1],["缓降药水",3],["幻翼膜",4],["黄绿色床",0],["黄绿色带釉陶瓦",0],["黄绿色地毯",0],["黄绿色混凝土",0],["黄绿色混凝土粉末",0],["黄绿色蜡烛",0],["黄绿色旗帜",0],["黄绿色潜影盒",0],["黄绿色染料",5],["黄绿色染色玻璃",0],["黄绿色染色玻璃板",0],["黄绿色收纳袋",1],["黄绿色陶瓦",0],["黄绿色挽具",5],["黄绿色羊毛",0],["黄色床",0],["黄色带釉陶瓦",0],["黄色地毯",0],["黄色混凝土",0],["黄色混凝土粉末",0],["黄色蜡烛",0],["黄色旗帜",0],["黄色潜影盒",0],["黄色染料",5],["黄色染色玻璃",0],["黄色染色玻璃板",0],["黄色收纳袋",1],["黄色陶瓦",0],["黄色挽具",5],["黄色羊毛",0],["灰化土",0],["灰色床",0],["灰色带釉陶瓦",0],["灰色地毯",0],["灰色混凝土",0],["灰色混凝土粉末",0],["灰色蜡烛",0],["灰色旗帜",0],["灰色潜影盒",0],["灰色染料",5],["灰色染色玻璃",0],["灰色染色玻璃板",0],["灰色收纳袋",1],["灰色陶瓦",0],["灰色挽具",5],["灰色羊毛",0],["回响碎片",4],["活塞",0],["活塞头",0],["火",0],["火把",0],["火把花",0],["火把花盆栽",0],["火把花植株",0],["火把花种子",4],["火珊瑚",0],["火珊瑚块",0],["火珊瑚扇",0],["火焰弹",4],["火药",4],["鸡蛋",3],["基岩",0],["激活铁轨",0],["佳酿纹样陶片",4],["剪刀",1],["箭",5],["僵尸的头",0],["讲台",0],["脚手架",0],["金锄",1],["金锭",4],["金斧",1],["金镐",1],["金合欢木",0],["金合欢木按钮",0],["金合欢木板",0],["金合欢木船",5],["金合欢木告示牌",0],["金合欢木活板门",0],["金合欢木楼梯",0],["金合欢木门",0],["金合欢木台阶",0],["金合欢木压力板",0],["金合欢木运输船",5],["金合欢木栅栏",0],["金合欢木栅栏门",0],["金合欢木展示架",0],["金合欢树苗",0],["金合欢树苗盆栽",0],["金合欢树叶",0],["金合欢原木",0],["金胡萝卜",2],["金护腿",1],["金剑",1],["金块",0],["金矿石",0],["金粒",4],["金马铠",1],["金矛",5],["金苹果",2],["金蒲公英",0],["金蒲公英盆栽",0],["金锹",1],["金头盔",1],["金胸甲",1],["金靴子",1],["金鹦鹉螺铠",1],["举臂纹样陶片",4],["剧毒药水",3],["蕨",0],["蕨盆栽",0],["菌光体",0],["菌丝体",0],["开裂的铁砧",0],["抗火药水",3],["烤马铃薯",2],["蝌蚪桶",5],["可可豆",2],["可可果",0],["可疑的沙砾",0],["可疑的沙子",0],["空地图",1],["枯萎的灌木",0],["枯萎的灌木盆栽",0],["枯叶堆",0],["哭泣的黑曜石",0],["骷髅头颅",0],["苦力怕的头",0],["矿车",5],["盔甲架",1],["拉杆",0],["蜡烛",0],["兰花",0],["兰花盆栽",0],["蓝冰",0],["蓝花美耳草",0],["蓝花美耳草盆栽",0],["蓝色床",0],["蓝色带釉陶瓦",0],["蓝色地毯",0],["蓝色混凝土",0],["蓝色混凝土粉末",0],["蓝色鸡蛋",3],["蓝色蜡烛",0],["蓝色旗帜",0],["蓝色潜影盒",0],["蓝色染料",5],["蓝色染色玻璃",0],["蓝色染色玻璃板",0],["蓝色收纳袋",1],["蓝色陶瓦",0],["蓝色挽具",5],["蓝色羊毛",0],["狼嚎纹样陶片",4],["狼铠",5],["力量药水",3],["利刃纹样陶片",4],["连锁型命令方块",0],["炼药锅",0],["烈性硫黄",0],["烈焰棒",4],["烈焰粉",5],["烈焰纹样陶片",4],["裂纹磨制黑石砖",0],["裂纹深板岩瓦",0],["裂纹深板岩砖",0],["裂纹石砖",0],["裂纹下界砖块",0],["鳞甲",5],["灵魂灯笼",0],["灵魂火",0],["灵魂火把",0],["灵魂沙",0],["灵魂土",0],["灵魂营火",0],["铃兰",0],["铃兰盆栽",0],["硫方怪桶",5],["硫黄",0],["硫黄尖锥",0],["硫黄楼梯",0],["硫黄墙",0],["硫黄台阶",0],["硫黄砖",0],["硫黄砖楼梯",0],["硫黄砖墙",0],["硫黄砖台阶",0],["龙蛋",0],["龙首",0],["龙息",4],["漏斗",0],["漏斗矿车",5],["鹿角珊瑚",0],["鹿角珊瑚块",0],["鹿角珊瑚扇",0],["绿宝石",4],["绿宝石块",0],["绿宝石矿石",0],["绿色床",0],["绿色带釉陶瓦",0],["绿色地毯",0],["绿色混凝土",0],["绿色混凝土粉末",0],["绿色蜡烛",0],["绿色旗帜",0],["绿色潜影盒",0],["绿色染料",5],["绿色染色玻璃",0],["绿色染色玻璃板",0],["绿色收纳袋",1],["绿色陶瓦",0],["绿色挽具",5],["绿色羊毛",0],["马铃薯",0],["麦捆纹样陶片",4],["玫瑰丛",0],["煤矿石",0],["煤炭",4],["煤炭块",0],["美西螈桶",5],["谜之炖菜",2],["蜜脾",2],["蜜脾块",0],["面包",2],["命令方块",0],["命令方块矿车",5],["命名牌",1],["磨制安山岩",0],["磨制安山岩楼梯",0],["磨制安山岩台阶",0],["磨制黑石",0],["磨制黑石按钮",0],["磨制黑石楼梯",0],["磨制黑石墙",0],["磨制黑石台阶",0],["磨制黑石压力板",0],["磨制黑石砖",0],["磨制黑石砖楼梯",0],["磨制黑石砖墙",0],["磨制黑石砖台阶",0],["磨制花岗岩",0],["磨制花岗岩楼梯",0],["磨制花岗岩台阶",0],["磨制硫黄",0],["磨制硫黄楼梯",0],["磨制硫黄墙",0],["磨制硫黄台阶",0],["磨制凝灰岩",0],["磨制凝灰岩楼梯",0],["磨制凝灰岩墙",0],["磨制凝灰岩台阶",0],["磨制闪长岩",0],["磨制闪长岩楼梯",0],["磨制闪长岩台阶",0],["磨制深板岩",0],["磨制深板岩楼梯",0],["磨制深板岩墙",0],["磨制深板岩台阶",0],["磨制玄武岩",0],["磨制朱砂",0],["磨制朱砂楼梯",0],["磨制朱砂墙",0],["磨制朱砂台阶",0],["蘑菇煲",2],["蘑菇柄",0],["末地传送门",0],["末地传送门框架",0],["末地石",0],["末地石砖",0],["末地石砖楼梯",0],["末地石砖墙",0],["末地石砖台阶",0],["末地水晶",3],["末地折跃门",0],["末地烛",0],["末影箱",0],["末影珍珠",3],["末影之眼",5],["墨囊",4],["牡丹",0],["木锄",1],["木斧",1],["木镐",1],["木棍",4],["木剑",1],["木矛",5],["木锹",1],["木炭",4],["木桶",0],["奶桶",2],["南瓜",0],["南瓜灯",0],["南瓜派",2],["南瓜种子",4],["脑纹珊瑚",0],["脑纹珊瑚块",0],["脑纹珊瑚扇",0],["泥巴",0],["泥坯",0],["泥土",0],["泥砖",0],["泥砖楼梯",0],["泥砖墙",0],["泥砖台阶",0],["黏土",0],["黏土球",4],["黏性活塞",0],["黏液块",0],["黏液球",4],["酿造台",0],["凝灰岩",0],["凝灰岩楼梯",0],["凝灰岩墙",0],["凝灰岩台阶",0],["凝灰岩砖",0],["凝灰岩砖楼梯",0],["凝灰岩砖墙",0],["凝灰岩砖台阶",0],["牛排",2],["浓稠的药水",3],["弩",1],["盘丝药水",3],["喷溅型迟缓药水",3],["喷溅型虫蚀药水",3],["喷溅型粗制的药水",3],["喷溅型缓降药水",3],["喷溅型剧毒药水",3],["喷溅型抗火药水",3],["喷溅型力量药水",3],["喷溅型浓稠的药水",3],["喷溅型盘丝药水",3],["喷溅型飘浮药水",3],["喷溅型平凡的药水",3],["喷溅型伤害药水",3],["喷溅型神龟药水",3],["喷溅型渗浆药水",3],["喷溅型水肺药水",3],["喷溅型水瓶",3],["喷溅型跳跃药水",3],["喷溅型幸运药水",3],["喷溅型虚弱药水",3],["喷溅型蓄风药水",3],["喷溅型迅捷药水",3],["喷溅型夜视药水",3],["喷溅型隐身药水",3],["喷溅型再生药水",3],["喷溅型治疗药水",3],["喷溅药水",3],["皮革",4],["皮革裤子",1],["皮革马铠",1],["皮革帽子",1],["皮革外套",1],["皮革靴子",1],["飘浮药水",3],["品红色床",0],["品红色带釉陶瓦",0],["品红色地毯",0],["品红色混凝土",0],["品红色混凝土粉末",0],["品红色蜡烛",0],["品红色旗帜",0],["品红色潜影盒",0],["品红色染料",5],["品红色染色玻璃",0],["品红色染色玻璃板",0],["品红色收纳袋",1],["品红色陶瓦",0],["品红色挽具",5],["品红色羊毛",0],["平凡的药水",3],["平滑红砂岩",0],["平滑红砂岩楼梯",0],["平滑红砂岩台阶",0],["平滑砂岩",0],["平滑砂岩楼梯",0],["平滑砂岩台阶",0],["平滑石头",0],["平滑石头台阶",0],["平滑石英块",0],["平滑石英楼梯",0],["平滑石英台阶",0],["平滑玄武岩",0],["苹果",2],["瓶子草",0],["瓶子草荚果",4],["瓶子草植株",0],["蒲公英",0],["蒲公英盆栽",0],["旗帜图案",5],["气泡珊瑚",0],["气泡珊瑚块",0],["气泡珊瑚扇",0],["气泡柱",0],["潜影盒",0],["潜影壳",4],["强化深板岩",0],["鞘翅",1],["切石机",0],["切制红砂岩",0],["切制红砂岩台阶",0],["切制砂岩",0],["切制砂岩台阶",0],["切制铜块",0],["切制铜楼梯",0],["切制铜台阶",0],["青翠蛙明灯",0],["青金石",4],["青金石块",0],["青金石矿石",0],["青色床",0],["青色带釉陶瓦",0],["青色地毯",0],["青色混凝土",0],["青色混凝土粉末",0],["青色蜡烛",0],["青色旗帜",0],["青色潜影盒",0],["青色染料",5],["青色染色玻璃",0],["青色染色玻璃板",0],["青色收纳袋",1],["青色陶瓦",0],["青色挽具",5],["青色羊毛",0],["青蛙卵",0],["轻质测重压力板",0],["犰狳鳞甲",5],["曲奇",2],["去皮白桦木",0],["去皮白桦原木",0],["去皮苍白橡木",0],["去皮苍白橡木原木",0],["去皮丛林木",0],["去皮丛林原木",0],["去皮绯红菌柄",0],["去皮绯红菌核",0],["去皮诡异菌柄",0],["去皮诡异菌核",0],["去皮红树木",0],["去皮红树原木",0],["去皮金合欢木",0],["去皮金合欢原木",0],["去皮深色橡木",0],["去皮深色橡木原木",0],["去皮橡木",0],["去皮橡木原木",0],["去皮樱花木",0],["去皮樱花原木",0],["去皮云杉木",0],["去皮云杉原木",0],["去皮竹块",0],["热带鱼",2],["热带鱼桶",5],["绒球葱",0],["绒球葱盆栽",0],["熔炉",0],["熔岩",0],["熔岩桶",1],["三叉戟",1],["沙砾",0],["沙子",0],["砂轮",0],["砂土",0],["砂岩",0],["砂岩楼梯",0],["砂岩墙",0],["砂岩台阶",0],["山羊角",1],["闪烁的西瓜片",5],["闪长岩",0],["闪长岩楼梯",0],["闪长岩墙",0],["闪长岩台阶",0],["伤害药水",3],["深板岩",0],["深板岩瓦",0],["深板岩瓦楼梯",0],["深板岩瓦墙",0],["深板岩瓦台阶",0],["深板岩圆石",0],["深板岩圆石楼梯",0],["深板岩圆石墙",0],["深板岩圆石台阶",0],["深板岩砖",0],["深板岩砖楼梯",0],["深板岩砖墙",0],["深板岩砖台阶",0],["深层红石矿石",0],["深层金矿石",0],["深层绿宝石矿石",0],["深层煤矿石",0],["深层青金石矿石",0],["深层铁矿石",0],["深层铜矿石",0],["深层钻石矿石",0],["深色橡木",0],["深色橡木按钮",0],["深色橡木船",5],["深色橡木告示牌",0],["深色橡木活板门",0],["深色橡木楼梯",0],["深色橡木门",0],["深色橡木木板",0],["深色橡木台阶",0],["深色橡木压力板",0],["深色橡木原木",0],["深色橡木运输船",5],["深色橡木栅栏",0],["深色橡木栅栏门",0],["深色橡木展示架",0],["深色橡树树苗",0],["深色橡树树苗盆栽",0],["深色橡树树叶",0],["神龟药水",3],["渗浆药水",3],["生鲑鱼",2],["生鸡肉",2],["生牛肉",2],["生兔肉",2],["生鳕鱼",2],["生羊肉",2],["生猪排",2],["盛开的杜鹃花丛",0],["盛开的杜鹃花丛盆栽",0],["盛开的杜鹃树叶",0],["失活的管珊瑚",0],["失活的管珊瑚块",0],["失活的管珊瑚扇",0],["失活的火珊瑚",0],["失活的火珊瑚块",0],["失活的火珊瑚扇",0],["失活的鹿角珊瑚",0],["失活的鹿角珊瑚块",0],["失活的鹿角珊瑚扇",0],["失活的脑纹珊瑚",0],["失活的脑纹珊瑚块",0],["失活的脑纹珊瑚扇",0],["失活的气泡珊瑚",0],["失活的气泡珊瑚块",0],["失活的气泡珊瑚扇",0],["失水恶魂",0],["湿海绵",0],["石锄",1],["石斧",1],["石镐",1],["石化橡木台阶",0],["石剑",1],["石矛",5],["石锹",1],["石头",0],["石头按钮",0],["石头楼梯",0],["石头台阶",0],["石头压力板",0],["石英块",0],["石英楼梯",0],["石英台阶",0],["石英柱",0],["石英砖",0],["石砖",0],["石砖楼梯",0],["石砖墙",0],["石砖台阶",0],["时钟",1],["矢车菊",0],["矢车菊盆栽",0],["试炼刷怪笼",0],["试炼钥匙",5],["饰纹陶罐",0],["收纳袋",1],["书",1],["书架",0],["书与笔",1],["熟鲑鱼",2],["熟鸡肉",2],["熟兔肉",2],["熟鳕鱼",2],["熟羊肉",2],["熟猪排",2],["树荫纹样陶片",4],["树脂块",0],["树脂团",0],["树脂砖",4],["树脂砖块",0],["树脂砖楼梯",0],["树脂砖墙",0],["树脂砖台阶",0],["刷怪笼",0],["刷子",1],["拴绳",1],["霜冰",0],["水",0],["水肺药水",3],["水瓶",3],["水桶",1],["睡莲",0],["燧石",4],["损坏的铁砧",0],["锁链",0],["锁链护腿",1],["锁链头盔",1],["锁链胸甲",1],["锁链靴子",1],["苔石",0],["苔石楼梯",0],["苔石墙",0],["苔石台阶",0],["苔石砖",0],["苔石砖楼梯",0],["苔石砖墙",0],["苔石砖台阶",0],["苔藓块",0],["探测铁轨",0],["探险纹样陶片",4],["糖",4],["陶瓦",0],["藤蔓",0],["梯子",0],["甜菜根",0],["甜菜汤",2],["甜菜种子",4],["甜浆果",2],["甜浆果丛",0],["跳跃药水",3],["铁锄",1],["铁锭",4],["铁斧",1],["铁镐",1],["铁轨",0],["铁护腿",1],["铁活板门",0],["铁剑",1],["铁块",0],["铁矿石",0],["铁栏杆",0],["铁粒",4],["铁链",0],["铁马铠",1],["铁矛",5],["铁门",0],["铁锹",1],["铁桶",1],["铁头盔",1],["铁胸甲",1],["铁靴子",1],["铁鹦鹉螺铠",1],["铁砧",0],["铜锄",1],["铜灯",0],["铜灯笼",0],["铜锭",4],["铜斧",1],["铜镐",1],["铜格栅",0],["铜护腿",1],["铜活板门",0],["铜火把",0],["铜剑",1],["铜块",0],["铜矿石",0],["铜傀儡像",0],["铜栏杆",0],["铜粒",4],["铜链",0],["铜马铠",1],["铜矛",5],["铜门",0],["铜锹",1],["铜头盔",1],["铜箱子",0],["铜胸甲",1],["铜靴子",1],["铜鹦鹉螺铠",1],["头颅纹样陶片",4],["投掷器",0],["涂蜡的斑驳避雷针",0],["涂蜡的斑驳雕纹铜块",0],["涂蜡的斑驳切制铜块",0],["涂蜡的斑驳切制铜楼梯",0],["涂蜡的斑驳切制铜台阶",0],["涂蜡的斑驳铜灯",0],["涂蜡的斑驳铜灯笼",0],["涂蜡的斑驳铜格栅",0],["涂蜡的斑驳铜活板门",0],["涂蜡的斑驳铜块",0],["涂蜡的斑驳铜傀儡像",0],["涂蜡的斑驳铜栏杆",0],["涂蜡的斑驳铜链",0],["涂蜡的斑驳铜门",0],["涂蜡的斑驳铜箱子",0],["涂蜡的避雷针",0],["涂蜡的雕纹铜块",0],["涂蜡的切制铜块",0],["涂蜡的切制铜楼梯",0],["涂蜡的切制铜台阶",0],["涂蜡的铜灯",0],["涂蜡的铜灯笼",0],["涂蜡的铜格栅",0],["涂蜡的铜活板门",0],["涂蜡的铜块",0],["涂蜡的铜傀儡像",0],["涂蜡的铜栏杆",0],["涂蜡的铜链",0],["涂蜡的铜门",0],["涂蜡的铜箱子",0],["涂蜡的锈蚀避雷针",0],["涂蜡的锈蚀雕纹铜块",0],["涂蜡的锈蚀切制铜块",0],["涂蜡的锈蚀切制铜楼梯",0],["涂蜡的锈蚀切制铜台阶",0],["涂蜡的锈蚀铜灯",0],["涂蜡的锈蚀铜灯笼",0],["涂蜡的锈蚀铜格栅",0],["涂蜡的锈蚀铜活板门",0],["涂蜡的锈蚀铜块",0],["涂蜡的锈蚀铜傀儡像",0],["涂蜡的锈蚀铜栏杆",0],["涂蜡的锈蚀铜链",0],["涂蜡的锈蚀铜门",0],["涂蜡的锈蚀铜箱子",0],["涂蜡的氧化避雷针",0],["涂蜡的氧化雕纹铜块",0],["涂蜡的氧化切制铜块",0],["涂蜡的氧化切制铜楼梯",0],["涂蜡的氧化切制铜台阶",0],["涂蜡的氧化铜灯",0],["涂蜡的氧化铜灯笼",0],["涂蜡的氧化铜格栅",0],["涂蜡的氧化铜活板门",0],["涂蜡的氧化铜块",0],["涂蜡的氧化铜傀儡像",0],["涂蜡的氧化铜栏杆",0],["涂蜡的氧化铜链",0],["涂蜡的氧化铜门",0],["涂蜡的氧化铜箱子",0],["土径",0],["兔肉煲",2],["兔子脚",4],["兔子皮",4],["玩家的头",0],["挽具",5],["碗",4],["望远镜",1],["危机纹样陶片",4],["涡流纹样陶片",5],["物品展示框",1],["西瓜",0],["西瓜片",2],["西瓜种子",4],["细雪",0],["细雪桶",1],["下界传送门",0],["下界合金锄",1],["下界合金锭",4],["下界合金斧",1],["下界合金镐",1],["下界合金护腿",1],["下界合金剑",1],["下界合金块",0],["下界合金马铠",1],["下界合金矛",4],["下界合金锹",1],["下界合金碎片",4],["下界合金头盔",1],["下界合金胸甲",1],["下界合金靴子",1],["下界合金鹦鹉螺铠",1],["下界金矿石",0],["下界苗",0],["下界石英",4],["下界石英矿石",0],["下界岩",0],["下界疣",0],["下界疣块",0],["下界之星",4],["下界砖",4],["下界砖块",0],["下界砖楼梯",0],["下界砖墙",0],["下界砖台阶",0],["下界砖栅栏",0],["仙人掌",0],["仙人掌花",0],["仙人掌盆栽",0],["线",5],["陷阱箱",0],["箱子",0],["镶金黑石",0],["向日葵",0],["橡木",0],["橡木按钮",0],["橡木船",5],["橡木告示牌",0],["橡木活板门",0],["橡木楼梯",0],["橡木门",0],["橡木木板",0],["橡木台阶",0],["橡木压力板",0],["橡木原木",0],["橡木运输船",5],["橡木栅栏",0],["橡木栅栏门",0],["橡木展示架",0],["橡树树苗",0],["橡树树苗盆栽",0],["橡树树叶",0],["小麦",4],["小麦植株",0],["小麦种子",4],["小型垂滴叶",0],["小型紫晶芽",0],["校频幽匿感测体",0],["心碎纹样陶片",4],["信标",0],["幸运药水",3],["锈蚀的避雷针",0],["锈蚀的雕纹铜块",0],["锈蚀的切制铜块",0],["锈蚀的切制铜楼梯",0],["锈蚀的切制铜台阶",0],["锈蚀的铜灯",0],["锈蚀的铜灯笼",0],["锈蚀的铜格栅",0],["锈蚀的铜活板门",0],["锈蚀的铜块",0],["锈蚀的铜傀儡像",0],["锈蚀的铜栏杆",0],["锈蚀的铜链",0],["锈蚀的铜门",0],["锈蚀的铜箱子",0],["嗅探兽蛋",0],["嗅探纹样陶片",4],["虚空空气",0],["虚弱药水",3],["蓄风药水",3],["玄武岩",0],["悬挂式白桦木告示牌",0],["悬挂式苍白橡木告示牌",0],["悬挂式丛林木告示牌",0],["悬挂式绯红木告示牌",0],["悬挂式诡异木告示牌",0],["悬挂式红树木告示牌",0],["悬挂式金合欢木告示牌",0],["悬挂式深色橡木告示牌",0],["悬挂式橡木告示牌",0],["悬挂式樱花木告示牌",0],["悬挂式云杉木告示牌",0],["悬挂式竹告示牌",0],["旋风棒",4],["旋风纹样陶片",5],["雪",0],["雪块",0],["雪球",3],["鳕鱼桶",5],["循环型命令方块",0],["迅捷药水",3],["烟花火箭",3],["烟火之星",3],["烟熏炉",0],["岩浆膏",4],["岩浆块",0],["阳光探测器",0],["氧化的避雷针",0],["氧化的雕纹铜块",0],["氧化的切制铜块",0],["氧化的切制铜楼梯",0],["氧化的切制铜台阶",0],["氧化的铜灯",0],["氧化的铜灯笼",0],["氧化的铜格栅",0],["氧化的铜活板门",0],["氧化的铜块",0],["氧化的铜傀儡像",0],["氧化的铜栏杆",0],["氧化的铜链",0],["氧化的铜门",0],["氧化的铜箱子",0],["药箭",3],["药水",3],["野花簇",0],["夜视药水",3],["移动的活塞",0],["已设置重生点",0],["音符盒",0],["音乐唱片",5],["隐身药水",3],["樱花木",0],["樱花木按钮",0],["樱花木板",0],["樱花木船",5],["樱花木告示牌",0],["樱花木活板门",0],["樱花木楼梯",0],["樱花木门",0],["樱花木台阶",0],["樱花木压力板",0],["樱花木运输船",5],["樱花木栅栏",0],["樱花木栅栏门",0],["樱花木展示架",0],["樱花树苗",0],["樱花树苗盆栽",0],["樱花树叶",0],["樱花原木",0],["鹦鹉螺壳",4],["荧光墨囊",4],["荧光物品展示框",1],["荧石",0],["荧石粉",4],["萤火虫灌木丛",0],["营火",0],["幽匿催发体",0],["幽匿感测体",0],["幽匿尖啸体",0],["幽匿块",0],["幽匿脉络",0],["虞美人",0],["虞美人盆栽",0],["羽毛",4],["圆石",0],["圆石楼梯",0],["圆石墙",0],["圆石台阶",0],["远古残骸",0],["云杉木",0],["云杉木按钮",0],["云杉木板",0],["云杉木船",5],["云杉木告示牌",0],["云杉木活板门",0],["云杉木楼梯",0],["云杉木门",0],["云杉木台阶",0],["云杉木压力板",0],["云杉木运输船",5],["云杉木栅栏",0],["云杉木栅栏门",0],["云杉木展示架",0],["云杉树苗",0],["云杉树苗盆栽",0],["云杉树叶",0],["云杉原木",0],["运输矿车",5],["运输竹筏",4],["再生药水",3],["沾泥的红树根",0],["张开的眼眸花",0],["张开的眼眸花盆栽",0],["遮光玻璃",0],["赭黄蛙明灯",0],["侦测器",0],["珍宝纹样陶片",4],["知识之书",1],["织布机",0],["蜘蛛网",0],["蜘蛛眼",4],["纸",4],["指南针",1],["制箭台",0],["制图台",0],["治疗药水",3],["挚友纹样陶片",4],["滞留型迟缓药水",3],["滞留型虫蚀药水",3],["滞留型粗制的药水",3],["滞留型缓降药水",3],["滞留型剧毒药水",3],["滞留型抗火药水",3],["滞留型力量药水",3],["滞留型浓稠的药水",3],["滞留型盘丝药水",3],["滞留型飘浮药水",3],["滞留型平凡的药水",3],["滞留型伤害药水",3],["滞留型神龟药水",3],["滞留型渗浆药水",3],["滞留型水肺药水",3],["滞留型水瓶",3],["滞留型跳跃药水",3],["滞留型幸运药水",3],["滞留型虚弱药水",3],["滞留型蓄风药水",3],["滞留型迅捷药水",3],["滞留型夜视药水",3],["滞留型隐身药水",3],["滞留型再生药水",3],["滞留型治疗药水",3],["滞留药水",3],["中型紫晶芽",0],["钟",0],["重锤",1],["重生锚",0],["重质测重压力板",0],["朱砂",0],["朱砂楼梯",0],["朱砂墙",0],["朱砂台阶",0],["朱砂砖",0],["朱砂砖楼梯",0],["朱砂砖墙",0],["朱砂砖台阶",0],["珠光蛙明灯",0],["猪灵的头",0],["竹按钮",0],["竹板",0],["竹筏",4],["竹告示牌",0],["竹活板门",0],["竹块",0],["竹楼梯",0],["竹马赛克",0],["竹马赛克楼梯",0],["竹马赛克台阶",0],["竹门",0],["竹笋",0],["竹台阶",0],["竹压力板",0],["竹栅栏",0],["竹栅栏门",0],["竹展示架",0],["竹子",0],["竹子盆栽",0],["砖纹旗帜图案",5],["装有熔岩的炼药锅",0],["装有水的炼药锅",0],["装有细雪的炼药锅",0],["追溯指针",1],["紫珀块",0],["紫珀楼梯",0],["紫珀台阶",0],["紫珀柱",0],["紫色床",0],["紫色带釉陶瓦",0],["紫色地毯",0],["紫色混凝土",0],["紫色混凝土粉末",0],["紫色蜡烛",0],["紫色旗帜",0],["紫色潜影盒",0],["紫色染料",5],["紫色染色玻璃",0],["紫色染色玻璃板",0],["紫色收纳袋",1],["紫色陶瓦",0],["紫色挽具",5],["紫色羊毛",0],["紫水晶簇",0],["紫水晶块",0],["紫水晶母岩",0],["紫水晶碎片",4],["紫颂果",2],["紫颂花",0],["紫颂植株",0],["棕色床",0],["棕色带釉陶瓦",0],["棕色地毯",0],["棕色混凝土",0],["棕色混凝土粉末",0],["棕色鸡蛋",3],["棕色蜡烛",0],["棕色蘑菇",0],["棕色蘑菇方块",0],["棕色蘑菇盆栽",0],["棕色旗帜",0],["棕色潜影盒",0],["棕色染料",5],["棕色染色玻璃",0],["棕色染色玻璃板",0],["棕色收纳袋",1],["棕色陶瓦",0],["棕色挽具",5],["棕色羊毛",0],["钻石",4],["钻石锄",1],["钻石斧",1],["钻石镐",1],["钻石护腿",1],["钻石剑",1],["钻石块",0],["钻石矿石",0],["钻石马铠",1],["钻石矛",4],["钻石锹",1],["钻石头盔",1],["钻石胸甲",1],["钻石靴子",1],["钻石鹦鹉螺铠",1],["TNT",0],["TNT矿车",5]];
+const CUSTOM_STEP = 120;
+const state = { cat: -1, q: '', shown: CUSTOM_STEP, picks: [] };
+const $ = id => document.getElementById(id);
+
+function filtered(){
+  const q = state.q.trim().toLowerCase();
+  return CUSTOM_ITEMS.filter(([name, cat]) => (state.cat < 0 || cat === state.cat) && (!q || name.toLowerCase().includes(q)));
+}
+function renderCats(){
+  const counts = CATS.map((_, i) => CUSTOM_ITEMS.filter(it => it[1] === i).length);
+  $('customCats').innerHTML = [[-1, '全部', CUSTOM_ITEMS.length], ...CATS.map((c, i) => [i, c, counts[i]])]
+    .map(([i, name, n]) => `<button class="chip${state.cat === i ? ' on' : ''}" data-cat="${i}">${name}<span class="n">${n}</span></button>`).join('');
+  $('customCats').querySelectorAll('[data-cat]').forEach(b => b.onclick = () => {
+    state.cat = Number(b.dataset.cat); state.shown = CUSTOM_STEP; renderCats(); render();
+  });
+}
+function toggle(name){
+  const i = state.picks.findIndex(p => p.name === name);
+  if (i >= 0) state.picks.splice(i, 1); else state.picks.push({ name, qty: 1 });
+  render();
+}
+function renderCart(){
+  const box = $('customCart');
+  if (!state.picks.length){ box.classList.remove('on'); box.innerHTML = ''; return; }
+  box.classList.add('on');
+  const rows = state.picks.map((p, i) => `<div class="cc-item">
+      <span class="nm">${p.name}</span>
+      <button data-dec="${i}" title="减少">−</button><span class="q">${p.qty}</span><button data-inc="${i}" title="增加">+</button>
+      <button data-del="${i}" title="移除">×</button>
+    </div>`).join('');
+  box.innerHTML = `<h4>定制清单（${state.picks.length} 种）</h4>${rows}
+    <div class="custom-foot">
+      <div class="note">费用：<b>请联系群主确认</b> · 定制物品不参与满减，也不计入免运费额度，运费按实际坐标另算。</div>
+      <button class="btn-copy-order" id="copyCustom">复制定制需求</button>
+    </div>`;
+  box.querySelectorAll('[data-inc]').forEach(b => b.onclick = () => { state.picks[+b.dataset.inc].qty++; render(); });
+  box.querySelectorAll('[data-dec]').forEach(b => b.onclick = () => {
+    const i = +b.dataset.dec;
+    if (state.picks[i].qty > 1) state.picks[i].qty--; else state.picks.splice(i, 1);
+    render();
+  });
+  box.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { state.picks.splice(+b.dataset.del, 1); render(); });
+  $('copyCustom').onclick = async () => {
+    const text = ['3C3U 物资商店 · 定制需求', '', ...state.picks.map(p => `- ${p.name} × ${p.qty}`), '',
+      '价格：请联系群主确认', '下单请私信群主或管理员，附上玩家 ID 与坐标。'].join('\n');
+    try { await navigator.clipboard.writeText(text); toast('定制需求已复制，去群里问价吧'); }
+    catch (e) {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); toast('定制需求已复制，去群里问价吧'); }
+      catch (e2) { toast('复制失败，请手动选择文本'); }
+      ta.remove();
+    }
+  };
+}
+function render(){
+  const list = filtered();
+  $('customTotal').textContent = CUSTOM_ITEMS.length;
+  const slice = list.slice(0, state.shown);
+  $('customChips').innerHTML = slice.map(([name]) => {
+    const on = state.picks.some(p => p.name === name);
+    return `<button class="chip-item${on ? ' picked' : ''}" data-name="${name}">${name}</button>`;
+  }).join('') || '<p style="padding:18px 0;color:#8b968f;font-size:13.5px">这个分类 / 关键词下没有物品，换个词试试。</p>';
+  $('customMore').style.display = list.length > slice.length ? 'flex' : 'none';
+  $('customMoreBtn').textContent = `加载更多（还有 ${list.length - slice.length} 件）`;
+  $('customChips').querySelectorAll('[data-name]').forEach(b => b.onclick = () => toggle(b.dataset.name));
+  renderCart();
+}
+function toast(msg){
+  const t = $('toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(t._timer); t._timer = setTimeout(() => t.classList.remove('on'), 1800);
+}
+$('customSearch').addEventListener('input', e => { state.q = e.target.value; state.shown = CUSTOM_STEP; render(); });
+$('customMoreBtn').onclick = () => { state.shown += CUSTOM_STEP; render(); };
+renderCats(); render();
+</script>
+</body>
+</html>
