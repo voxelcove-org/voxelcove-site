@@ -817,16 +817,21 @@ function filtered(){
     (!q || p.name.toLowerCase().includes(q) || p.cat.includes(q))
   );
 }
+function priceSuffixOf(p){
+  if (p.cat === 'KIT') return '元/套';
+  if (p.boxPrice == null && p.unitPrice != null) return '元/' + p.unit;
+  return '元/盒';
+}
 function renderGrid(){
   const list = filtered();
   $('shown').textContent = list.length;
   $('total').textContent = PRODUCTS.length;
   $('grid').innerHTML = list.map(p => {
     const price = p.boxPrice ?? p.unitPrice ?? 0;
-    const priceSuffix = p.cat === 'KIT' ? '元/套' : '元/盒';
+    const priceSuffix = priceSuffixOf(p);
     const sub = (p.unitPrice != null && p.boxPrice != null && p.unitPrice !== p.boxPrice)
       ? `单价 ${money(p.unitPrice)} 元/${p.unit}`
-      : (p.note ? p.note : (p.unitPrice != null && p.boxPrice == null ? '按' + p.unit + '计价' : '整盒价'));
+      : (p.note ? p.note : (p.unitPrice != null && p.boxPrice == null ? '整' + p.unit + '价' : '整盒价'));
     return `<article class="card">
       <div class="pic">${p.isNew ? '<span class="tag-new">NEW</span>' : ''}<img src="${p.image}" alt="${p.name}" loading="lazy"></div>
       <span class="tag-cat">${p.cat}</span>
@@ -884,7 +889,7 @@ function renderCart(){
       <img src="${l.p.image}" alt="">
       <div class="ci-main">
         <h4>${l.p.name}</h4>
-        <div class="sub">${l.p.cat} · ${money(l.unit)} 元/盒</div>
+        <div class="sub">${l.p.cat} · ${money(l.unit)} ${priceSuffixOf(l.p)}</div>
         <div class="ci-row">
           <div class="qty">
             <button data-dec="${l.p.name}">−</button><span>${l.qty}</span><button data-inc="${l.p.name}">+</button>
