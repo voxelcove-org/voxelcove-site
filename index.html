@@ -1,232 +1,2157 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Voxelcove</title>
-<meta name="description" content="Voxelcove — 个人站点">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b1220'/%3E%3Cpath d='M8 10l8-4 8 4v12l-8 4-8-4z' fill='none' stroke='%234fe3c1' stroke-width='2'/%3E%3C/svg%3E">
-<style>
-  :root{
-    --bg:#080c14;
-    --bg-soft:#0d1421;
-    --line:rgba(120,150,190,.16);
-    --ink:#e8eef8;
-    --ink-dim:#8ea3bf;
-    --accent:#4fe3c1;
-  }
-  *{box-sizing:border-box;margin:0;padding:0}
-  html{scroll-behavior:smooth}
-  body{
-    background:var(--bg);
-    color:var(--ink);
-    font-family:"Inter","Helvetica Neue",Helvetica,Arial,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
-    -webkit-font-smoothing:antialiased;
-    line-height:1.7;
-    overflow-x:hidden;
-  }
-  a{color:inherit;text-decoration:none}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="icon.png" type="image/x-icon">
+    <link rel="shortcut icon" href="icon.png" type="image/x-icon">
+    <title>3C3U.org | 物资商店</title>
+    <meta name="description" content="3C3U.org 物资商店 — Minecraft 服务器物资在线商店">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
 
-  /* 背景网格 */
-  .grid-bg{
-    position:fixed;inset:0;z-index:0;pointer-events:none;
-    background-image:
-      linear-gradient(var(--line) 1px,transparent 1px),
-      linear-gradient(90deg,var(--line) 1px,transparent 1px);
-    background-size:64px 64px;
-    mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 30%,transparent 78%);
-    -webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 30%,transparent 78%);
-  }
-  .glow{
-    position:fixed;top:-30vh;left:50%;transform:translateX(-50%);
-    width:min(1100px,120vw);height:70vh;z-index:0;pointer-events:none;
-    background:radial-gradient(circle at 50% 50%,rgba(79,227,193,.16),transparent 62%);
-    filter:blur(10px);
-  }
+        :root {
+            --primary-color: #00BCD4;
+            --primary-dark: #0097A7;
+            --bg-dark: #0a0a0a;
+            --bg-card: #1a1a1a;
+            --bg-panel: #141414;
+            --text-primary: #ffffff;
+            --text-secondary: #aaaaaa;
+            --accent-gold: #ffd700;
+            --danger-color: #ff5252;
+        }
 
-  /* 导航 */
-  header{
-    position:sticky;top:0;z-index:10;
-    backdrop-filter:blur(14px);
-    -webkit-backdrop-filter:blur(14px);
-    background:rgba(8,12,20,.72);
-    border-bottom:1px solid var(--line);
-  }
-  .nav{
-    max-width:1080px;margin:0 auto;padding:0 24px;height:62px;
-    display:flex;align-items:center;justify-content:space-between;gap:16px;
-  }
-  .brand{display:flex;align-items:center;gap:10px;font-weight:600;letter-spacing:.14em;font-size:13px}
-  .brand svg{width:20px;height:20px;display:block}
-  .nav ul{display:flex;align-items:center;gap:26px;list-style:none;font-size:13.5px;color:var(--ink-dim)}
-  .nav ul a{transition:color .2s}
-  .nav ul a:hover{color:var(--ink)}
-  @media (max-width:640px){ .nav ul{gap:16px;font-size:12.5px} .brand span{display:none} }
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-primary);
+            line-height: 1.6;
+            padding-top: 70px;
+        }
 
-  main{position:relative;z-index:1}
-  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 65px;
+            background-color: rgba(5, 5, 5, 0.95);
+            padding: 15px 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
 
-  /* Hero */
-  .hero{padding:clamp(72px,14vh,140px) 0 clamp(60px,10vh,110px)}
-  .eyebrow{
-    display:inline-flex;align-items:center;gap:9px;
-    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-    font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);
-    border:1px solid rgba(79,227,193,.32);border-radius:999px;
-    padding:6px 13px;margin-bottom:30px;background:rgba(79,227,193,.05);
-  }
-  .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}
-  h1{
-    font-size:clamp(46px,9.5vw,104px);
-    line-height:.95;letter-spacing:-.03em;font-weight:600;
-    background:linear-gradient(180deg,#ffffff 30%,#7f95b3 100%);
-    -webkit-background-clip:text;background-clip:text;color:transparent;
-  }
-  .hero p.lead{
-    margin-top:26px;max-width:520px;font-size:clamp(15px,2vw,17px);color:var(--ink-dim);
-  }
-  .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:38px}
-  .btn{
-    display:inline-flex;align-items:center;gap:8px;
-    padding:11px 20px;border-radius:9px;font-size:14px;font-weight:500;
-    border:1px solid var(--line);color:var(--ink-dim);
-    transition:all .22s;
-  }
-  .btn:hover{color:var(--ink);border-color:rgba(120,150,190,.4)}
-  .btn.primary{background:var(--accent);border-color:var(--accent);color:#04140f;font-weight:600}
-  .btn.primary:hover{filter:brightness(1.08);color:#04140f}
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
 
-  /* 卡片 */
-  section{padding:clamp(48px,8vh,86px) 0;border-top:1px solid var(--line)}
-  .sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:34px}
-  .sec-head h2{font-size:19px;font-weight:600;letter-spacing:.01em}
-  .sec-head .num{
-    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-    font-size:11.5px;color:var(--accent);letter-spacing:.1em;
-  }
-  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
-  .card{
-    background:linear-gradient(180deg,rgba(13,20,33,.9),rgba(13,20,33,.5));
-    border:1px solid var(--line);border-radius:14px;padding:26px 24px;
-    transition:border-color .25s,transform .25s;
-  }
-  .card:hover{border-color:rgba(79,227,193,.35);transform:translateY(-2px)}
-  .card h3{font-size:15px;font-weight:600;margin-bottom:9px;display:flex;align-items:center;gap:9px}
-  .card h3 .tag{
-    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-    font-size:10px;font-weight:400;letter-spacing:.08em;color:var(--ink-dim);
-    border:1px solid var(--line);border-radius:4px;padding:2px 6px;
-  }
-  .card p{font-size:13.5px;color:var(--ink-dim)}
+        .shop-name {
+            font-size: 1.5rem;
+            color: var(--text-primary);
+            font-weight: bold;
+        }
 
-  /* 关于 */
-  .about{display:grid;grid-template-columns:1.15fr .85fr;gap:44px;align-items:start}
-  @media (max-width:760px){ .about{grid-template-columns:1fr;gap:28px} }
-  .about p{color:var(--ink-dim);font-size:14.5px;margin-bottom:14px;max-width:60ch}
-  .facts{list-style:none;border-left:1px solid var(--line);padding-left:22px}
-  .facts li{padding:11px 0;font-size:13.5px;color:var(--ink-dim);display:flex;justify-content:space-between;gap:18px;border-bottom:1px dashed rgba(120,150,190,.14)}
-  .facts li:last-child{border-bottom:0}
-  .facts code{
-    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-    font-size:12.5px;color:var(--accent);
-  }
+        .shop-icon {
+            width: 40px;
+            height: 40px;
+            image-rendering: pixelated;
+            -webkit-image-rendering: pixelated;
+        }
 
-  /* 页脚 */
-  footer{border-top:1px solid var(--line);padding:34px 0 44px;position:relative;z-index:1}
-  .foot{
-    max-width:1080px;margin:0 auto;padding:0 24px;
-    display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;
-    font-size:12.5px;color:var(--ink-dim);
-    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-  }
-  .foot a:hover{color:var(--accent)}
-</style>
+        .cart-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 5px;
+            position: relative;
+        }
+
+        .cart-icon {
+            width: 30px;
+            height: 30px;
+            filter: invert(1);
+        }
+
+        .cart-count {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: var(--primary-color);
+            color: #000;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .panel {
+            background-color: var(--bg-panel);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            margin-bottom: 20px;
+        }
+
+        .store-intro {
+            max-width: 1400px;
+            margin: 0 auto 20px;
+            padding: 0 20px;
+        }
+
+        .intro-panel {
+            display: flex;
+            gap: 20px;
+            align-items: stretch;
+        }
+
+        .intro-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .store-title {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: var(--text-primary);
+        }
+
+        .store-notice {
+            list-style-type: none;
+        }
+
+        .store-notice li {
+            margin-bottom: 8px;
+            position: relative;
+            padding-left: 20px;
+        }
+
+        .store-notice li::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 8px;
+            width: 8px;
+            height: 8px;
+            background-color: var(--primary-color);
+            border-radius: 50%;
+        }
+
+        .join-link {
+            color: var(--accent-gold);
+            text-decoration: underline;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .join-link:hover {
+            color: var(--primary-color);
+            text-decoration-color: var(--primary-color);
+        }
+
+        .store-ad {
+            width: 450px;
+            flex-shrink: 0;
+            background-color: var(--bg-card);
+            border: 1px solid #2a2a2a;
+            border-radius: 8px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .ad-title {
+            color: var(--accent-gold);
+            font-weight: bold;
+            font-family: 'SimHei', 'Heiti SC', 'Microsoft YaHei', '黑体', sans-serif;
+            font-size: 1.6rem;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .ad-carousel {
+            position: relative;
+            overflow: hidden;
+            border-radius: 8px;
+        }
+
+        .ad-track {
+            display: flex;
+            transition: transform 0.4s ease;
+        }
+
+        .ad-slide {
+            flex: 0 0 100%;
+            min-width: 100%;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .ad-slide .product-image-container {
+            flex: 0 0 auto;
+            width: 250px;
+            height: 150px;
+            overflow: hidden;
+            margin-bottom: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--bg-panel);
+            border-radius: 8px;
+        }
+
+        .ad-product-info {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .ad-slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            image-rendering: pixelated;
+            -webkit-image-rendering: pixelated;
+        }
+
+        .ad-slide .ad-product-name {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+            text-align: left;
+        }
+
+        .ad-slide .ad-product-price {
+            color: var(--accent-gold);
+            font-weight: bold;
+            text-align: left;
+            font-size: 1rem;
+        }
+
+        .ad-slide .ad-product-category {
+            display: inline-block;
+            background-color: rgba(0, 188, 212, 0.15);
+            color: var(--primary-color);
+            font-size: 0.8rem;
+            padding: 2px 10px;
+            border-radius: 12px;
+            margin-bottom: 6px;
+            font-weight: bold;
+        }
+
+        .ad-detail-btn {
+            margin-top: 10px;
+            background-color: var(--primary-color);
+            color: #000;
+            border: none;
+            padding: 6px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+        }
+
+        .ad-detail-btn:hover {
+            background-color: var(--primary-dark);
+            transform: scale(1.05);
+        }
+
+        .ad-nav-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(0, 0, 0, 0.5);
+            border: none;
+            color: #fff;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2;
+            transition: background 0.3s ease;
+        }
+
+        .ad-nav-btn:hover {
+            background: var(--primary-color);
+            color: #000;
+        }
+
+        .ad-nav-btn.prev {
+            left: 8px;
+        }
+
+        .ad-nav-btn.next {
+            right: 8px;
+        }
+
+        .ad-dots {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .ad-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: #444;
+            border: none;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            padding: 0;
+        }
+
+        .ad-dot.active {
+            background-color: var(--accent-gold);
+        }
+
+        .promotion {
+            max-width: 1400px;
+            margin: 0 auto 20px;
+            padding: 0 20px;
+        }
+
+        .promo-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .promo-text {
+            color: var(--accent-gold);
+        }
+
+        .products-section {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            color: var(--text-primary);
+        }
+
+        .view-container {
+            transition: opacity 0.3s ease;
+        }
+
+        .view-landing {
+            display: block;
+        }
+
+        .view-browsing {
+            display: none;
+        }
+
+        .view-container.landing-hidden .view-landing {
+            display: none;
+        }
+
+        .view-container.landing-hidden .view-browsing {
+            display: block;
+        }
+
+        .landing-categories {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .landing-category-card {
+            background-color: var(--bg-card);
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .landing-category-card:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 188, 212, 0.15);
+        }
+
+        .landing-category-icon {
+            width: 100%;
+            aspect-ratio: 1/1;
+            background-color: var(--bg-panel);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 15px;
+            overflow: hidden;
+        }
+
+        .landing-category-icon img {
+            width: 80%;
+            height: 80%;
+            object-fit: contain;
+            image-rendering: auto;
+            -webkit-image-rendering: auto;
+        }
+
+        .landing-category-name {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--text-primary);
+        }
+
+        .landing-category-count {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+
+        .browsing-categories {
+            display: flex;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .browsing-category-btn {
+            background-color: var(--bg-card);
+            border: 1px solid #333;
+            color: var(--text-primary);
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .browsing-category-btn.animate-in {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .browsing-category-btn.active, .browsing-category-btn:hover {
+            background-color: var(--primary-color);
+            color: #000;
+            border-color: var(--primary-color);
+        }
+
+        .back-to-landing {
+            background: none;
+            border: none;
+            color: var(--primary-color);
+            cursor: pointer;
+            padding: 8px 15px;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            margin-right: 10px;
+        }
+
+        .back-to-landing:hover {
+            background-color: rgba(0, 188, 212, 0.1);
+        }
+
+        .search-container {
+            margin-bottom: 20px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 12px 20px;
+            border-radius: 25px;
+            border: 1px solid #333;
+            background-color: var(--bg-card);
+            color: var(--text-primary);
+            font-size: 1rem;
+        }
+
+        .search-input::placeholder {
+            color: var(--text-secondary);
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s ease;
+        }
+
+        .products-grid.animate-in {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .product-card {
+            background-color: var(--bg-card);
+            border-radius: 12px;
+            padding: 15px;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #2a2a2a;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary-color);
+        }
+
+        .product-card.highlight {
+            border-color: var(--accent-gold);
+            animation: ad-highlight-pulse 1s ease-in-out 3;
+        }
+
+        @keyframes ad-highlight-pulse {
+            0%, 100% {
+                box-shadow: 0 0 0 3px rgba(255, 215, 0, 0.6), 0 0 25px rgba(255, 215, 0, 0.5);
+            }
+            50% {
+                box-shadow: 0 0 0 6px rgba(255, 215, 0, 0.9), 0 0 40px rgba(255, 215, 0, 0.8);
+            }
+        }
+
+        .product-image-container {
+            width: 100%;
+            aspect-ratio: 1/1;
+            overflow: hidden;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--bg-panel);
+            border-radius: 8px;
+        }
+
+        .product-image {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            image-rendering: auto;
+            -webkit-image-rendering: auto;
+        }
+
+        .product-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-name {
+            font-size: 1rem;
+            font-weight: bold;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+            line-height: 1.3;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .price-item {
+            color: var(--accent-gold);
+            font-weight: bold;
+            margin-bottom: 5px;
+            text-align: center;
+            font-size: 0.95rem;
+        }
+
+        .cart-buttons {
+            display: flex;
+            gap: 8px;
+            margin-top: auto;
+        }
+
+        .cart-buttons.single {
+            justify-content: center;
+        }
+
+        .cart-buttons.double {
+            justify-content: space-between;
+        }
+
+        .button-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .add-to-cart {
+            width: 100%;
+            background-color: var(--primary-color);
+            color: #000;
+            border: none;
+            padding: 10px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            font-size: 0.85rem;
+        }
+
+        .add-to-cart:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .sold-out {
+            color: var(--danger-color);
+            font-weight: bold;
+            text-align: center;
+            margin-top: auto;
+            padding: 10px 0;
+        }
+
+        .cart-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1999;
+            display: none;
+        }
+
+        .cart-panel {
+            position: fixed;
+            top: 0;
+            right: -400px;
+            width: 380px;
+            height: 100%;
+            background-color: var(--bg-card);
+            z-index: 2000;
+            transition: right 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .cart-panel.active {
+            right: 0;
+        }
+
+        .cart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            border-bottom: 1px solid #333;
+        }
+
+        .cart-header h2 {
+            font-size: 1.5rem;
+        }
+
+        .close-cart {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .cart-items {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #333;
+        }
+
+        .cart-item-info {
+            flex: 1;
+        }
+
+        .cart-item-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+            font-size: 0.95rem;
+        }
+
+        .cart-item-unit {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.85rem;
+        }
+
+        .quantity-btn {
+            background-color: #2a2a2a;
+            border: none;
+            color: var(--text-primary);
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.3s;
+        }
+
+        .quantity-btn:hover {
+            background-color: var(--primary-color);
+            color: #000;
+        }
+
+        .remove-btn {
+            background-color: var(--danger-color);
+            border: none;
+            color: #fff;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-left: 10px;
+            font-size: 0.8rem;
+        }
+
+        .cart-item-price {
+            color: var(--accent-gold);
+            font-weight: bold;
+            font-size: 1rem;
+        }
+
+        .cart-footer {
+            padding: 20px;
+            border-top: 1px solid #333;
+        }
+
+        .total-price {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .create-order-btn {
+            width: 100%;
+            padding: 12px;
+            background-color: #333;
+            color: #666;
+            border: none;
+            border-radius: 5px;
+            cursor: not-allowed;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .create-order-btn.active {
+            background-color: var(--primary-color);
+            color: #000;
+            cursor: pointer;
+        }
+
+        .site-footer {
+            background-color: var(--bg-dark);
+            padding: 20px 0;
+            margin-top: 40px;
+            border-top: 1px solid #333;
+            width: 100%;
+            text-align: center;
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .site-footer p {
+            color: var(--text-secondary);
+            margin: 5px 0;
+        }
+
+        .site-footer p:first-child {
+            color: var(--text-primary);
+            font-weight: bold;
+        }
+
+        .github-link {
+            color: var(--primary-color);
+            text-decoration: underline;
+            text-decoration-color: var(--primary-color);
+            text-underline-offset: 3px;
+            transition: all 0.3s ease;
+        }
+
+        .github-link:hover {
+            color: var(--primary-dark);
+            text-decoration-color: var(--primary-dark);
+        }
+
+        @media (max-width: 1200px) {
+            .products-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        @media (max-width: 992px) {
+            .products-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .landing-categories {
+                grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .products-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .landing-categories {
+                grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            }
+            
+            .cart-panel {
+                width: 100%;
+                right: -100%;
+            }
+
+            .intro-panel {
+                flex-direction: column;
+            }
+
+            .store-ad {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .products-grid {
+                grid-template-columns: repeat(1, 1fr);
+            }
+            
+            .landing-categories {
+                grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            }
+            
+            .nav-container {
+                padding: 0 10px;
+            }
+            
+            .products-section, .store-intro, .promotion {
+                padding: 0 10px;
+            }
+            
+            .browsing-categories {
+                justify-content: center;
+            }
+            
+            .product-name {
+                font-size: 0.9rem;
+            }
+        }
+
+        .toast-container {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            z-index: 5000;
+            opacity: 0;
+            transition: all 0.3s ease;
+            pointer-events: none;
+        }
+
+        .toast-container.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .toast {
+            background-color: var(--bg-card);
+            border-radius: 12px;
+            padding: 15px 25px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border: 1px solid var(--primary-color);
+        }
+
+        .toast-icon {
+            width: 24px;
+            height: 24px;
+            color: var(--primary-color);
+        }
+
+        .toast-text {
+            color: var(--text-primary);
+            font-size: 1rem;
+            font-weight: 500;
+        }
+    </style>
 </head>
 <body>
-<div class="grid-bg"></div>
-<div class="glow"></div>
-
-<header>
-  <nav class="nav">
-    <a class="brand" href="#top">
-      <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
-        <path d="M8 10l8-4 8 4v12l-8 4-8-4z" stroke="#4fe3c1" stroke-width="2"/>
-        <path d="M8 10l8 4 8-4M16 14v12" stroke="#4fe3c1" stroke-width="1.4" opacity=".55"/>
-      </svg>
-      <span>VOXELCOVE</span>
-    </a>
-    <ul>
-      <li><a href="#work">项目</a></li>
-      <li><a href="#about">关于</a></li>
-      <li><a href="mailto:hello@voxelcove.org">联系</a></li>
-    </ul>
-  </nav>
-</header>
-
-<main id="top">
-  <!-- ===== Hero ===== -->
-  <div class="wrap hero">
-    <div class="eyebrow"><span class="dot"></span>site under construction</div>
-    <h1>Voxelcove</h1>
-    <p class="lead">一个正在搭建中的个人站点。目前这里只有骨架，内容会一点点填进来。</p>
-    <div class="actions">
-      <a class="btn primary" href="#work">看看里面有什么</a>
-      <a class="btn" href="mailto:hello@voxelcove.org">写封信</a>
+    <div class="toast-container" id="toastContainer">
+        <div class="toast">
+            <svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+            <span class="toast-text" id="toastText"></span>
+        </div>
     </div>
-  </div>
 
-  <!-- ===== 项目 ===== -->
-  <section id="work">
-    <div class="wrap">
-      <div class="sec-head">
-        <span class="num">01</span>
-        <h2>项目</h2>
-      </div>
-      <div class="cards">
-        <div class="card">
-          <h3>第一个项目<span class="tag">soon</span></h3>
-          <p>占位卡片。把你做成的东西放进来：一个小工具、一段实验、一个写了一半的念头。</p>
+    <nav class="navbar">
+        <div class="nav-container">
+            <img src="icon.png" class="shop-icon">
+            <div class="shop-name">3C3U SHOP</div>
+            <button class="cart-btn" id="cartBtn">
+                <svg class="cart-icon" viewBox="0 0 24 24" width="24" height="24">
+                    <path fill="currentColor" d="M17,18C15.89,18 15,18.89 15,20A2,2 0 0,0 17,22A2,2 0 0,0 19,20C19,18.89 18.1,18 17,18M1,2V4H3L6.6,11.59L5.24,14.04C5.09,14.32 5,14.65 5,15A2,2 0 0,0 7,17H19V15H7.42A0.25,0.25 0 0,1 7.17,14.75C7.17,14.7 7.18,14.66 7.2,14.63L8.1,13H15.55C16.3,13 16.96,12.58 17.3,11.97L20.88,5.5C20.95,5.34 21,5.17 21,5A1,1 0 0,0 20,4H5.21L4.27,2M7,18C5.89,18 5,18.89 5,20A2,2 0 0,0 7,22A2,2 0 0,0 9,20C9,18.89 8.1,18 7,18Z" />
+                </svg>
+                <span class="cart-count" id="cartCount">0</span>
+            </button>
         </div>
-        <div class="card">
-          <h3>第二个项目<span class="tag">soon</span></h3>
-          <p>占位卡片。可以用两三行说清它解决什么问题，再加一个能点进去的链接。</p>
+    </nav>
+
+    <section class="store-intro">
+        <div class="panel intro-panel">
+            <div class="intro-content">
+                <h1 class="store-title">3C3U.org | 物资商店</h1>
+                <ul class="store-notice">
+                    <li>商店QQ群：3c3u Sour Shop <a href="https://qm.qq.com/q/9kREnv9HsA" target="_blank" rel="noopener" class="join-link">点击加入</a></li>
+                    <li>起送价为8元，配送坐标主世界8w格内免配送费，超出按0.5元/w格计算收费</li>
+                    <li>买物资优先找群主，上学日不在线则找管理员。</li>
+                    <li>与群内他人交易需谨防上当受骗，出事概不负责</li>
+                    <li>单次购买满100元可减10元</li>
+                </ul>
+            </div>
+
+            <div class="store-ad">
+                <div class="ad-title">新品上市</div>
+                <div class="ad-carousel" id="adCarousel">
+                    <div class="ad-track" id="adTrack"></div>
+                    <button class="ad-nav-btn prev" id="adPrev" aria-label="上一个">&#10094;</button>
+                    <button class="ad-nav-btn next" id="adNext" aria-label="下一个">&#10095;</button>
+                </div>
+                <div class="ad-dots" id="adDots"></div>
+            </div>
         </div>
-        <div class="card">
-          <h3>第三个项目<span class="tag">soon</span></h3>
-          <p>占位卡片。不必凑满三个，没东西的时候删掉比硬编一个更好。</p>
+    </section>
+
+    <section class="products-section">
+        <div class="view-container" id="viewContainer">
+            <div class="view-landing">
+                <h2 class="section-title">所有类别</h2>
+                <div class="landing-categories" id="landingCategories">
+                </div>
+            </div>
+
+            <div class="view-browsing">
+                <div class="browsing-categories" id="browsingCategories">
+                </div>
+                
+                <div class="search-container">
+                    <input type="text" class="search-input" placeholder="搜索商品..." id="searchInput">
+                </div>
+                
+                <div class="products-grid" id="productsGrid">
+                </div>
+            </div>
         </div>
-      </div>
+    </section>
+
+    <div class="cart-overlay" id="cartOverlay"></div>
+    <div class="cart-panel" id="cartPanel">
+        <div class="cart-header">
+            <h2>购物车</h2>
+            <button class="close-cart" id="closeCart">&times;</button>
+        </div>
+        <div class="cart-items" id="cartItems">
+        </div>
+        <div class="cart-footer">
+            <div class="total-price">总价: <span id="totalPrice">0</span>￥</div>
+            <button class="create-order-btn" id="createOrderBtn" disabled>8元起送</button>
+        </div>
     </div>
-  </section>
 
-  <!-- ===== 关于 ===== -->
-  <section id="about">
-    <div class="wrap">
-      <div class="sec-head">
-        <span class="num">02</span>
-        <h2>关于</h2>
-      </div>
-      <div class="about">
-        <div>
-          <p>Voxelcove 是一个个人空间的名字，取自 voxel（体素）和 cove（小海湾）。</p>
-          <p>这个页面目前是一个静态站点，托管在 GitHub Pages 上，绑定的是自己的域名。没有后端，没有数据库，改一版就推送一版。</p>
+    <script>
+        const products = [
+            { id: 51, name: "旅行 KIT", category: "kit", image: "images/2.png", pricePerUnit: 5, pricePerBox: 5, unit: "组", box: "盒", enableUnit: false, enableBox: true },
+            { id: 52, name: "生存 KIT", category: "kit", image: "images/3.png", pricePerUnit: 7, pricePerBox: 7, unit: "组", box: "盒", enableUnit: false, enableBox: true },
+            { id: 53, name: "PvP Kit", category: "kit", image: "images/4.png", pricePerUnit: 8, pricePerBox: 8, unit: "组", box: "盒", enableUnit: false, enableBox: true },
+            { id: 57, name: "空战 KIT(默认致密,无风暴)", category: "kit", image: "images/8.png", pricePerUnit: 10, pricePerBox: 10, unit: "组", box: "盒", enableUnit: false, enableBox: true },
+            { id: 54, name: "_XiYang_'s Regear", category: "kit", image: "images/5.png", pricePerUnit: 2, pricePerBox: 2, unit: "组", box: "盒", enableUnit: false, enableBox: true },
+            { id: 55, name: "YangPai_MC's Regear", category: "kit", image: "images/6.png", pricePerUnit: 2.9, pricePerBox: 2.9, unit: "组", box: "盒", enableUnit: false, enableBox: true },
+            { id: 56, name: "空战补给", category: "kit", image: "images/7.png", pricePerUnit: 1.5, pricePerBox: 1.5, unit: "组", box: "盒", enableUnit: false, enableBox: true },
+            { id: 1, name: "末影水晶", category: "combat", image: "images/end_crystal.png", pricePerUnit: 0.5, pricePerBox: 6, unit: "组", box: "盒", enableUnit: true, enableBox: true },
+            { id: 2, name: "重生锚", category: "combat", image: "images/respawn_anchor.png", pricePerUnit: 1, pricePerBox: 8, unit: "组", box: "盒", enableUnit: true, enableBox: true },
+            { id: 61, name: "风暴致密锤", category: "combat", image: "images/9.png", pricePerUnit: 7, pricePerBox: 120, unit: "个", box: "盒", enableUnit: true, enableBox: true },
+            { id: 62, name: "致密重锤（无风暴）", category: "combat", image: "images/10.png", pricePerUnit: 3, pricePerBox: 60, unit: "个", box: "盒", enableUnit: true, enableBox: true },
+            { id: 63, name: "下界合金矛（满附魔）", category: "combat", image: "images/11.png", pricePerUnit: 2, pricePerBox: 25, unit: "个", box: "盒", enableUnit: true, enableBox: true },
+            { id: 3, name: "萤石", category: "building", image: "images/glowstone.png", pricePerUnit: 1, pricePerBox: 1, unit: "组", box: "盒", enableUnit: false, enableBox: true },
+            { id: 4, name: "黑曜石", category: "building", image: "images/obsidian.png", pricePerUnit: 2, pricePerBox: 0.5, unit: "组", box: "盒", enableUnit: false, enableBox: true },    
+            { id: 5, name: "金苹果", category: "consumable", image: "images/golden_apple.png", pricePerUnit: 2, pricePerBox: 3, unit: "组", box: "盒", enableUnit: false, enableBox: true },
+            { id: 64, name: "附魔金苹果", category: "consumable", image: "images/12.png", pricePerUnit: 10, pricePerBox: 10, unit: "组", box: "盒", enableUnit: true, enableBox: false },
+            { id: 6, name: "不死图腾", category: "consumable", image: "images/totem_of_undying.png", pricePerUnit: 0.3, pricePerBox: 0.3, unit: "组", box: "盒", enableUnit: false, enableBox: true },
+            { id: 7, name: "喷溅型力量药水", category: "combat", image: "images/strength_potion.png", pricePerUnit: 0.5, pricePerBox: 0.5, unit: "组", box: "盒", enableUnit: false, enableBox: true },
+            { id: 8, name: "喷溅型神龟药水", category: "combat", image: "images/turtle_master_potion.png", pricePerUnit: 1, pricePerBox: 1, unit: "组", box: "盒", enableUnit: false, enableBox: true },
+            { id: 9, name: "鞘翅", category: "travel", image: "images/elytra_full.png", pricePerUnit: 1, pricePerBox: 12, unit: "组", box: "盒", enableUnit: true, enableBox: true },
+            { id: 11, name: "烟花火箭 | 3 速", category: "travel", image: "images/firework_rocket.png", pricePerUnit: 1, pricePerBox: 0.7, unit: "组", box: "盒", enableUnit: false, enableBox: true },
+            { id: 12, name: "末影珍珠", category: "consumable", image: "images/ender_pearl.png", pricePerUnit: 0.5, pricePerBox: 0.5, unit: "组", box: "盒", enableUnit: false, enableBox: true },
+            { id: 13, name: "附魔之瓶", category: "consumable", image: "images/experience_bottle.png", pricePerUnit: 2, pricePerBox: 2, unit: "组", box: "盒", enableUnit: false, enableBox: true },
+            { id: 14, name: "绿宝石块", category: "building", image: "images/emerald_block.png", pricePerUnit: 4, pricePerBox: 4, unit: "组", box: "盒", enableUnit: false, enableBox: true },
+            { id: 15, name: "金块", category: "building", image: "images/gold_block.png", pricePerUnit: 2.5, pricePerBox: 3, unit: "组", box: "盒", enableUnit: false, enableBox: true },
+            { id: 16, name: "铁块", category: "building", image: "images/iron_block.png", pricePerUnit: 2.9, pricePerBox: 2.9, unit: "组", box: "盒", enableUnit: false, enableBox: true },
+            { id: 17, name: "随机种类木头", category: "building", image: "images/oak_log.png", pricePerUnit: 0.8, pricePerBox: 0.8, unit: "组", box: "盒", enableUnit: false, enableBox: true },
+            { id: 18, name: "金胡萝卜", category: "consumable", image: "images/golden_carrot.png", pricePerUnit: 1, pricePerBox: 1, unit: "组", box: "盒", enableUnit: false, enableBox: true },
+            { id: 19, name: "潜影壳", category: "material", image: "images/shulker_shell.png", pricePerUnit: 2, pricePerBox: 2, unit: "组", box: "盒", enableUnit: false, enableBox: true },
+            { id: 20, name: "烈焰棒", category: "material", image: "images/blaze_rod.png", pricePerUnit: 1, pricePerBox: 1, unit: "组", box: "盒", enableUnit: false, enableBox: true },
+            { id: 21, name: "恶魂之泪", category: "material", image: "images/ghast_tear.png", pricePerUnit: 0.9, pricePerBox: 0.9, unit: "组", box: "盒", enableUnit: false, enableBox: true },
+            { id: 22, name: "沙子", category: "building", image: "images/sand.png", pricePerUnit: 1.5, pricePerBox: 1.5, unit: "组", box: "盒", enableUnit: false, enableBox: true },
+            { id: 23, name: "沙砾", category: "building", image: "images/gravel.png", pricePerUnit: 0.5, pricePerBox: 0.5, unit: "组", box: "盒", enableUnit: false, enableBox: true },
+            { id: 24, name: "玻璃", category: "building", image: "images/glass.png", pricePerUnit: 1, pricePerBox: 1, unit: "组", box: "盒", enableUnit: false, enableBox: true },
+            { id: 25, name: "火药", category: "material", image: "images/gunpowder.png", pricePerUnit: 0.5, pricePerBox: 0.5, unit: "组", box: "盒", enableUnit: false, enableBox: true },
+            { id: 26, name: "纸", category: "material", image: "images/sugar_cane.png", pricePerUnit: 0.5, pricePerBox: 0.5, unit: "组", box: "盒", enableUnit: false, enableBox: true },
+            { id: 58, name: "皮革", category: "material", image: "images/leather.png", pricePerUnit: 1, pricePerBox: 1, unit: "组", box: "盒", enableUnit: false, enableBox: true },
+            { id: 59, name: "书", category: "material", image: "images/book.png", pricePerUnit: 2, pricePerBox: 2, unit: "组", box: "盒", enableUnit: false, enableBox: true },
+            { id: 27, name: "红石块", category: "building", image: "images/redstone_block.png", pricePerUnit: 1, pricePerBox: 1, unit: "组", box: "盒", enableUnit: false, enableBox: true },
+            { id: 28, name: "活塞", category: "building", image: "images/piston.png", pricePerUnit: 4, pricePerBox: 4, unit: "组", box: "盒", enableUnit: false, enableBox: true },
+            { id: 29, name: "海晶灯", category: "building", image: "images/sea_lantern.png", pricePerUnit: 3, pricePerBox: 3, unit: "组", box: "盒", enableUnit: false, enableBox: true },
+            { id: 30, name: "下界石英", category: "material", image: "images/quartz.png", pricePerUnit: 1, pricePerBox: 1, unit: "组", box: "盒", enableUnit: false, enableBox: true },
+            { id: 31, name: "末影箱", category: "consumable", image: "images/ender_chest.png", pricePerUnit: 1, pricePerBox: 4, unit: "组", box: "盒", enableUnit: false, enableBox: true },
+            { id: 32, name: "岩浆块", category: "building", image: "images/magma_block.png", pricePerUnit: 1, pricePerBox: 2, unit: "组", box: "盒", enableUnit: false, enableBox: true },
+            { id: 60, name: "灵魂沙", category: "building", image: "images/soul_sand.png", pricePerUnit: 1, pricePerBox: 1, unit: "组", box: "盒", enableUnit: false, enableBox: true },
+            { id: 65, name: "黏液块", category: "building", image: "images/13.png", pricePerUnit: 2, pricePerBox: 2, unit: "组", box: "盒", enableUnit: false, enableBox: true },
+            { id: 66, name: "树脂块", category: "building", image: "images/14.png", pricePerUnit: 2, pricePerBox: 2, unit: "组", box: "盒", enableUnit: false, enableBox: true },
+            { id: 67, name: "蜘蛛网", category: "building", image: "images/15.png", pricePerUnit: 3, pricePerBox: 3, unit: "组", box: "盒", enableUnit: false, enableBox: true },
+            { id: 33, name: "末地烛", category: "building", image: "images/end_rod.png", pricePerUnit: 1, pricePerBox: 2, unit: "组", box: "盒", enableUnit: false, enableBox: true },
+            { id: 34, name: "不详试炼钥匙", category: "material", image: "images/ominous_trial_key.png", pricePerUnit: 1.5, pricePerBox: 25, unit: "组", box: "盒", enableUnit: true, enableBox: true },
+            { id: 35, name: "赭黄蛙明灯", category: "building", image: "images/ochre_froglight.png", pricePerUnit: 1, pricePerBox: 3, unit: "组", box: "盒", enableUnit: false, enableBox: true },
+            { id: 36, name: "青翠蛙明灯", category: "building", image: "images/verdant_froglight.png", pricePerUnit: 1, pricePerBox: 3, unit: "组", box: "盒", enableUnit: false, enableBox: true },
+            { id: 37, name: "珠光蛙明灯", category: "building", image: "images/pearlescent_froglight.png", pricePerUnit: 1, pricePerBox: 3, unit: "组", box: "盒", enableUnit: false, enableBox: true },
+        ];
+
+        const categories = [
+            { id: "combat", name: "战斗", icon: "images/end_crystal.png" },
+            { id: "consumable", name: "消耗品", icon: "images/golden_apple.png" },
+            { id: "travel", name: "旅行", icon: "images/elytra_full.png" },
+            { id: "material", name: "材料", icon: "images/blaze_rod.png" },
+            { id: "kit", name: "KIT", icon: "images/1.png" },
+            { id: "building", name: "建筑", icon: "images/obsidian.png" }
+        ];
+
+        let cart = [];
+        let currentCategory = "all";
+        let searchQuery = "";
+
+        const viewContainer = document.getElementById("viewContainer");
+        const landingCategories = document.getElementById("landingCategories");
+        const browsingCategories = document.getElementById("browsingCategories");
+        const productsGrid = document.getElementById("productsGrid");
+        const cartBtn = document.getElementById("cartBtn");
+        const cartCount = document.getElementById("cartCount");
+        const cartOverlay = document.getElementById("cartOverlay");
+        const cartPanel = document.getElementById("cartPanel");
+        const closeCart = document.getElementById("closeCart");
+        const cartItems = document.getElementById("cartItems");
+        const totalPrice = document.getElementById("totalPrice");
+        const createOrderBtn = document.getElementById("createOrderBtn");
+        const searchInput = document.getElementById("searchInput");
+
+        document.addEventListener("DOMContentLoaded", () => {
+            renderLandingCategories();
+            renderBrowsingCategories();
+            setupEventListeners();
+            updateCartCount();
+            initAdCarousel();
+        });
+
+        function setupEventListeners() {
+            cartBtn.addEventListener("click", openCart);
+            closeCart.addEventListener("click", closeCartPanel);
+            cartOverlay.addEventListener("click", closeCartPanel);
+            
+            searchInput.addEventListener("input", (e) => {
+                searchQuery = e.target.value.toLowerCase();
+                renderProducts();
+            });
+            
+            createOrderBtn.addEventListener("click", createOrder);
+        }
+
+        function initAdCarousel() {
+            const adTrack = document.getElementById("adTrack");
+            const adDots = document.getElementById("adDots");
+            const adPrev = document.getElementById("adPrev");
+            const adNext = document.getElementById("adNext");
+            const adCarousel = document.getElementById("adCarousel");
+
+            const newArrivalIds = [34, 57, 61, 62, 63];
+            const adProducts = newArrivalIds
+                .map(id => products.find(p => p.id === id))
+                .filter(Boolean);
+
+            if (!adProducts.length) return;
+
+            let currentIndex = 0;
+            let autoTimer = null;
+
+            adProducts.forEach((product, index) => {
+                const slide = document.createElement("div");
+                slide.className = "ad-slide";
+                const categoryName = (categories.find(c => c.id === product.category) || {}).name || "其他";
+                const price = product.enableBox
+                    ? `${product.pricePerBox.toFixed(2)}￥ / ${product.box}`
+                    : `${product.pricePerUnit.toFixed(2)}￥ / ${product.unit}`;
+                slide.innerHTML = `
+                    <div class="product-image-container">
+                        <img src="${product.image}" alt="${product.name}">
+                    </div>
+                    <div class="ad-product-info">
+                        <div class="ad-product-name">${product.name}</div>
+                        <div class="ad-product-category">${categoryName}</div>
+                        <div class="ad-product-price">${price}</div>
+                        <button class="ad-detail-btn" data-product-id="${product.id}">查看详情</button>
+                    </div>
+                `;
+                adTrack.appendChild(slide);
+
+                const dot = document.createElement("button");
+                dot.className = "ad-dot";
+                if (index === 0) dot.classList.add("active");
+                dot.setAttribute("aria-label", `第${index + 1}个商品`);
+                dot.addEventListener("click", () => {
+                    goToSlide(index);
+                    restartAutoPlay();
+                });
+                adDots.appendChild(dot);
+            });
+
+            const dots = adDots.querySelectorAll(".ad-dot");
+
+            function goToSlide(index) {
+                currentIndex = index;
+                adTrack.style.transform = `translateX(-${index * 100}%)`;
+                dots.forEach((dot, i) => dot.classList.toggle("active", i === index));
+            }
+
+            function nextSlide() {
+                goToSlide((currentIndex + 1) % adProducts.length);
+            }
+
+            function prevSlide() {
+                goToSlide((currentIndex - 1 + adProducts.length) % adProducts.length);
+            }
+
+            function startAutoPlay() {
+                autoTimer = setInterval(nextSlide, 4000);
+            }
+
+            function restartAutoPlay() {
+                clearInterval(autoTimer);
+                startAutoPlay();
+            }
+
+            adNext.addEventListener("click", () => {
+                nextSlide();
+                restartAutoPlay();
+            });
+            adPrev.addEventListener("click", () => {
+                prevSlide();
+                restartAutoPlay();
+            });
+
+            adTrack.addEventListener("click", (e) => {
+                const detailBtn = e.target.closest(".ad-detail-btn");
+                if (!detailBtn) return;
+                goToProductFromAd(Number(detailBtn.dataset.productId));
+            });
+
+            let startX = 0;
+            let isDragging = false;
+
+            adCarousel.addEventListener("touchstart", (e) => {
+                startX = e.touches[0].clientX;
+                isDragging = true;
+            }, { passive: true });
+            adCarousel.addEventListener("touchend", (e) => {
+                if (!isDragging) return;
+                isDragging = false;
+                const diff = startX - e.changedTouches[0].clientX;
+                if (Math.abs(diff) > 40) {
+                    if (diff > 0) nextSlide();
+                    else prevSlide();
+                    restartAutoPlay();
+                }
+            });
+
+            adCarousel.addEventListener("mousedown", (e) => {
+                startX = e.clientX;
+                isDragging = true;
+                e.preventDefault();
+            });
+            window.addEventListener("mouseup", (e) => {
+                if (!isDragging) return;
+                isDragging = false;
+                const diff = startX - e.clientX;
+                if (Math.abs(diff) > 40) {
+                    if (diff > 0) nextSlide();
+                    else prevSlide();
+                    restartAutoPlay();
+                }
+            });
+
+            startAutoPlay();
+        }
+
+        function goToProductFromAd(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            searchQuery = "";
+            searchInput.value = "";
+            navigateToCategory(product.category);
+
+            setTimeout(() => {
+                const targetCard = productsGrid.querySelector(`.product-card[data-product-id="${productId}"]`);
+                if (targetCard) {
+                    targetCard.scrollIntoView({ behavior: "smooth", block: "center" });
+                    targetCard.classList.add("highlight");
+                    setTimeout(() => {
+                        targetCard.classList.remove("highlight");
+                    }, 3000);
+                }
+            }, 500);
+        }
+
+        function renderLandingCategories() {
+            landingCategories.innerHTML = "";
+
+            const allCount = products.filter(p => p.enableUnit || p.enableBox).length;
+            const allCard = document.createElement("div");
+            allCard.className = "landing-category-card";
+            allCard.innerHTML = `
+                <div class="landing-category-icon">
+                    <img src="images/experience_bottle.png" alt="全部">
+                </div>
+                <div class="landing-category-name">全部</div>
+                <div class="landing-category-count">${allCount}件商品</div>
+            `;
+            allCard.addEventListener("click", () => {
+                navigateToCategory("all");
+            });
+            landingCategories.appendChild(allCard);
+
+            categories.forEach((category, index) => {
+                const count = products.filter(p => p.category === category.id && (p.enableUnit || p.enableBox)).length;
+                
+                const card = document.createElement("div");
+                card.className = "landing-category-card";
+                card.style.animationDelay = `${(index + 1) * 0.1}s`;
+                card.innerHTML = `
+                    <div class="landing-category-icon">
+                        <img src="${category.icon}" alt="${category.name}">
+                    </div>
+                    <div class="landing-category-name">${category.name}</div>
+                    <div class="landing-category-count">${count}件商品</div>
+                `;
+                
+                card.addEventListener("click", () => {
+                    navigateToCategory(category.id);
+                });
+                
+                landingCategories.appendChild(card);
+            });
+        }
+
+        function renderBrowsingCategories() {
+            browsingCategories.innerHTML = "";
+            
+            const backBtn = document.createElement("button");
+            backBtn.className = "back-to-landing";
+            backBtn.innerHTML = "← 返回";
+            backBtn.addEventListener("click", () => {
+                navigateToLanding();
+            });
+            browsingCategories.appendChild(backBtn);
+            
+            const allBtn = document.createElement("button");
+            allBtn.className = "browsing-category-btn";
+            allBtn.dataset.category = "all";
+            allBtn.innerHTML = `全部`;
+            allBtn.addEventListener("click", () => {
+                setCategory("all");
+            });
+            browsingCategories.appendChild(allBtn);
+            
+            categories.forEach((category, index) => {
+                const btn = document.createElement("button");
+                btn.className = "browsing-category-btn";
+                btn.dataset.category = category.id;
+                btn.innerHTML = `${category.name}`;
+                btn.addEventListener("click", () => {
+                    setCategory(category.id);
+                });
+                browsingCategories.appendChild(btn);
+            });
+        }
+
+        function navigateToCategory(categoryId) {
+            viewContainer.classList.add("landing-hidden");
+            
+            setTimeout(() => {
+                setCategory(categoryId);
+                
+                const btns = browsingCategories.querySelectorAll(".browsing-category-btn");
+                btns.forEach((btn, index) => {
+                    setTimeout(() => {
+                        btn.classList.add("animate-in");
+                    }, index * 50);
+                });
+                
+                setTimeout(() => {
+                    productsGrid.classList.add("animate-in");
+                }, 300);
+            }, 100);
+        }
+
+        function navigateToLanding() {
+            productsGrid.classList.remove("animate-in");
+            
+            const btns = browsingCategories.querySelectorAll(".browsing-category-btn");
+            btns.forEach(btn => {
+                btn.classList.remove("animate-in");
+            });
+            
+            setTimeout(() => {
+                viewContainer.classList.remove("landing-hidden");
+                currentCategory = "all";
+                searchQuery = "";
+                searchInput.value = "";
+            }, 300);
+        }
+
+        function setCategory(categoryId) {
+            currentCategory = categoryId;
+            
+            const btns = browsingCategories.querySelectorAll(".browsing-category-btn");
+            btns.forEach(btn => btn.classList.remove("active"));
+            
+            const activeBtn = browsingCategories.querySelector(`[data-category="${categoryId}"]`);
+            if (activeBtn) {
+                activeBtn.classList.add("active");
+            }
+            
+            productsGrid.classList.remove("animate-in");
+            
+            setTimeout(() => {
+                renderProducts();
+                productsGrid.classList.add("animate-in");
+            }, 100);
+        }
+
+        function renderProducts() {
+            productsGrid.innerHTML = "";
+            
+            const filteredProducts = products.filter(product => {
+                const matchesCategory = currentCategory === "all" || product.category === currentCategory;
+                const matchesSearch = product.name.toLowerCase().includes(searchQuery);
+                return matchesCategory && matchesSearch;
+            });
+            
+            filteredProducts.forEach((product) => {
+                const productCard = document.createElement("div");
+                productCard.className = "product-card";
+                productCard.dataset.productId = product.id;
+                
+                let contentHTML = `
+                    <div class="product-image-container">
+                        <img src="${product.image}" alt="${product.name}" class="product-image">
+                    </div>
+                    <div class="product-info">
+                        <div class="product-name">${product.name}</div>
+                `;
+                
+                if (product.enableUnit || product.enableBox) {
+                    const isDouble = product.enableUnit && product.enableBox;
+                    const buttonClass = isDouble ? 'double' : 'single';
+                    
+                    contentHTML += `<div class="cart-buttons ${buttonClass}">`;
+                    
+                    if (product.enableUnit) {
+                        contentHTML += `
+                            <div class="button-container">
+                                <div class="price-item">${product.pricePerUnit.toFixed(2)}￥ / ${product.unit}</div>
+                                <button class="add-to-cart" data-id="${product.id}" data-unit-type="unit">加入(${product.unit})</button>
+                            </div>
+                        `;
+                    }
+                    
+                    if (product.enableBox) {
+                        contentHTML += `
+                            <div class="button-container">
+                                <div class="price-item">${product.pricePerBox.toFixed(2)}￥ / ${product.box}</div>
+                                <button class="add-to-cart" data-id="${product.id}" data-unit-type="box">加入(${product.box})</button>
+                            </div>
+                        `;
+                    }
+                    
+                    contentHTML += '</div>';
+                } else {
+                    contentHTML += '<div class="sold-out">商品已售罄</div>';
+                }
+                
+                contentHTML += '</div>';
+                productCard.innerHTML = contentHTML;
+                
+                const addToCartBtns = productCard.querySelectorAll(".add-to-cart");
+                addToCartBtns.forEach(btn => {
+                    btn.addEventListener("click", () => {
+                        const unitType = btn.dataset.unitType;
+                        addToCart(product.id, unitType);
+                    });
+                });
+                
+                productsGrid.appendChild(productCard);
+            });
+        }
+
+        function addToCart(productId, unitType) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+            
+            if ((unitType === "unit" && !product.enableUnit) || 
+                (unitType === "box" && !product.enableBox)) {
+                return;
+            }
+            
+            const existingItem = cart.find(item => 
+                item.id === productId && item.unitType === unitType
+            );
+            
+            if (existingItem) {
+                existingItem.quantity++;
+            } else {
+                cart.push({
+                    id: productId,
+                    name: product.name,
+                    unitType: unitType,
+                    price: unitType === "unit" ? product.pricePerUnit : product.pricePerBox,
+                    quantity: 1,
+                    unitName: unitType === "unit" ? product.unit : product.box
+                });
+            }
+            
+            renderCart();
+            updateOrderButton();
+            updateCartCount();
+            
+            showToast(`已将'${product.name}'加入购物车`);
+        }
+
+        function showToast(message) {
+            const toastContainer = document.getElementById("toastContainer");
+            const toastText = document.getElementById("toastText");
+            
+            toastText.textContent = message;
+            toastContainer.classList.add("show");
+            
+            setTimeout(() => {
+                toastContainer.classList.remove("show");
+            }, 2000);
+        }
+
+        function updateCartCount() {
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            cartCount.textContent = totalItems;
+        }
+
+        function renderCart() {
+            cartItems.innerHTML = "";
+            
+            if (cart.length === 0) {
+                cartItems.innerHTML = "<p>购物车为空</p>";
+                return;
+            }
+            
+            cart.forEach((item, index) => {
+                const cartItem = document.createElement("div");
+                cartItem.className = "cart-item";
+                const itemTotal = (item.price * item.quantity).toFixed(2);
+                cartItem.innerHTML = `
+                    <div class="cart-item-info">
+                        <div class="cart-item-name">${item.name}</div>
+                        <div class="cart-item-unit">
+                            <button class="quantity-btn minus" data-index="${index}">-</button>
+                            <span>${item.quantity}</span>
+                            <button class="quantity-btn plus" data-index="${index}">+</button>
+                            <span>${item.unitName}</span>
+                            <button class="remove-btn" data-index="${index}">删除</button>
+                        </div>
+                    </div>
+                    <div class="cart-item-price">${itemTotal}￥</div>
+                `;
+                
+                const minusBtn = cartItem.querySelector(".minus");
+                const plusBtn = cartItem.querySelector(".plus");
+                const removeBtn = cartItem.querySelector(".remove-btn");
+                
+                minusBtn.addEventListener("click", () => {
+                    if (item.quantity > 1) {
+                        item.quantity--;
+                        renderCart();
+                        updateOrderButton();
+                        updateCartCount();
+                    }
+                });
+                
+                plusBtn.addEventListener("click", () => {
+                    item.quantity++;
+                    renderCart();
+                    updateOrderButton();
+                    updateCartCount();
+                });
+                
+                removeBtn.addEventListener("click", () => {
+                    cart.splice(index, 1);
+                    renderCart();
+                    updateOrderButton();
+                    updateCartCount();
+                });
+                
+                cartItems.appendChild(cartItem);
+            });
+            
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            totalPrice.textContent = total.toFixed(2);
+        }
+
+        function updateOrderButton() {
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            
+            if (total >= 8) {
+                createOrderBtn.disabled = false;
+                createOrderBtn.classList.add("active");
+                createOrderBtn.textContent = "创建订单";
+            } else {
+                createOrderBtn.disabled = true;
+                createOrderBtn.classList.remove("active");
+                createOrderBtn.textContent = "8元起送";
+            }
+        }
+
+        function openCart() {
+            cartOverlay.style.display = "block";
+            cartPanel.classList.add("active");
+        }
+
+        function closeCartPanel() {
+            cartOverlay.style.display = "none";
+            cartPanel.classList.remove("active");
+        }
+
+        function createOrder() {
+            if (cart.length === 0) return;
+            closeCartPanel();
+            showDeliveryModal();
+        }
+
+        function showDeliveryModal() {
+            const modal = document.createElement("div");
+            modal.id = "deliveryModal";
+            modal.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background-color: rgba(0, 0, 0, 0.8);
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                z-index: 3000;
+                padding: 20px;
+            `;
+
+            const modalContent = document.createElement("div");
+            modalContent.style.cssText = `
+                background-color: #1a1a1a;
+                border-radius: 15px;
+                padding: 25px;
+                width: 100%;
+                max-width: 450px;
+                max-height: 85vh;
+                overflow-y: auto;
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            `;
+
+            const title = document.createElement("h2");
+            title.textContent = "配送信息";
+            title.style.cssText = `
+                color: #fff;
+                margin-bottom: 20px;
+                text-align: center;
+                font-size: 1.5rem;
+            `;
+
+            const closeBtn = document.createElement("button");
+            closeBtn.textContent = "×";
+            closeBtn.style.cssText = `
+                float: right;
+                background: none;
+                border: none;
+                color: #aaa;
+                font-size: 1.5rem;
+                cursor: pointer;
+                margin-top: -10px;
+                margin-right: -10px;
+            `;
+            closeBtn.addEventListener("click", () => document.body.removeChild(modal));
+
+            modalContent.appendChild(closeBtn);
+            modalContent.appendChild(title);
+
+            const form = document.createElement("div");
+            form.id = "deliveryForm";
+
+            // Delivery method
+            const methodLabel = document.createElement("label");
+            methodLabel.textContent = "配送方式";
+            methodLabel.style.cssText = `color: #aaa; font-size: 0.9rem; margin-bottom: 5px; display: block;`;
+            form.appendChild(methodLabel);
+
+            const methodSelect = document.createElement("select");
+            methodSelect.style.cssText = `
+                width: 100%;
+                padding: 10px;
+                background-color: #2a2a2a;
+                color: #fff;
+                border: 1px solid #444;
+                border-radius: 8px;
+                font-size: 1rem;
+                margin-bottom: 15px;
+            `;
+            methodSelect.innerHTML = `
+                <option value="delivery">送货上门</option>
+                <option value="pickup">随机坐标自取</option>
+            `;
+            form.appendChild(methodSelect);
+
+            // Delivery method container (dynamic)
+            const deliveryContainer = document.createElement("div");
+            deliveryContainer.id = "deliveryContainer";
+            form.appendChild(deliveryContainer);
+
+            // Pickup notice (hidden initially)
+            const pickupNotice = document.createElement("div");
+            pickupNotice.id = "pickupNotice";
+            pickupNotice.style.cssText = `
+                background-color: #2a2a2a;
+                border: 1px solid #444;
+                border-radius: 8px;
+                padding: 15px;
+                color: #ccc;
+                font-size: 0.9rem;
+                margin-bottom: 15px;
+                display: none;
+                text-align: center;
+            `;
+            pickupNotice.textContent = "我们会在主世界3万内随机坐标埋藏，并给您发送埋藏的坐标，无需运费";
+            form.appendChild(pickupNotice);
+
+            modalContent.appendChild(form);
+
+            // Create order button
+            const submitBtn = document.createElement("button");
+            submitBtn.textContent = "创建订单";
+            submitBtn.style.cssText = `
+                width: 100%;
+                padding: 12px;
+                background-color: #00BCD4;
+                color: #000;
+                border: none;
+                border-radius: 10px;
+                font-size: 1rem;
+                font-weight: bold;
+                cursor: pointer;
+                margin-top: 10px;
+                transition: background-color 0.3s;
+            `;
+            submitBtn.addEventListener("mouseenter", () => submitBtn.style.backgroundColor = "#00a8b3");
+            submitBtn.addEventListener("mouseleave", () => submitBtn.style.backgroundColor = "#00BCD4");
+            modalContent.appendChild(submitBtn);
+
+            modal.appendChild(modalContent);
+            document.body.appendChild(modal);
+
+            // Initialize the delivery form for "送货上门"
+            renderDeliveryFields(deliveryContainer, pickupNotice);
+
+            methodSelect.addEventListener("change", () => {
+                if (methodSelect.value === "delivery") {
+                    deliveryContainer.style.display = "block";
+                    pickupNotice.style.display = "none";
+                    renderDeliveryFields(deliveryContainer, pickupNotice);
+                } else {
+                    deliveryContainer.style.display = "none";
+                    pickupNotice.style.display = "block";
+                }
+            });
+
+            submitBtn.addEventListener("click", () => {
+                const method = methodSelect.value;
+                let deliveryInfo = {};
+
+                if (method === "delivery") {
+                    const dim = document.getElementById("deliveryDimension").value;
+                    const x = parseFloat(document.getElementById("coordX").value);
+                    const z = parseFloat(document.getElementById("coordZ").value);
+                    const receiverId = document.getElementById("receiverId").value.trim();
+
+                    if (isNaN(x) || isNaN(z)) {
+                        alert("请填写正确的坐标");
+                        return;
+                    }
+                    if (!receiverId) {
+                        alert("请填写收货人ID");
+                        return;
+                    }
+
+                    const distance = Math.sqrt(x * x + z * z);
+                    let fee = 0;
+                    let distanceText = "";
+
+                    if (dim === "overworld") {
+                        if (distance > 80000) {
+                            fee = (distance - 80000) / 10000 * 0.5;
+                        }
+                    } else {
+                        if (distance > 10000) {
+                            fee = (distance - 10000) / 1250 * 0.5;
+                        }
+                    }
+
+                    deliveryInfo = {
+                        method: "送货上门",
+                        dimension: dim === "overworld" ? "主世界" : "地狱",
+                        coordX: x,
+                        coordZ: z,
+                        receiverId: receiverId,
+                        fee: fee
+                    };
+                } else {
+                    deliveryInfo = {
+                        method: "随机坐标自取",
+                        fee: 0
+                    };
+                }
+
+                // Build order text
+                const itemsTotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+                const grandTotal = itemsTotal + (deliveryInfo.fee || 0);
+
+                let orderText = "3C3U.org 物资商店\n";
+                cart.forEach(item => {
+                    const product = products.find(p => p.id === item.id);
+                    const itemId = product ? product.id : item.id;
+                    const itemTotal = (item.price * item.quantity).toFixed(2);
+                    orderText += `${itemId}: ${item.name} ×${item.quantity} ${item.unitName} | ${itemTotal}￥\n`;
+                });
+
+                if (deliveryInfo.method === "送货上门") {
+                    orderText += `配送方式: 送货上门\n`;
+                    orderText += `配送维度: ${deliveryInfo.dimension}\n`;
+                    orderText += `配送坐标: ${deliveryInfo.coordX} ${deliveryInfo.coordZ}\n`;
+                    orderText += `收货人ID: ${deliveryInfo.receiverId}\n`;
+                    orderText += `运费: ${(deliveryInfo.fee || 0).toFixed(2)}￥\n`;
+                } else {
+                    orderText += `配送方式: 随机坐标自取\n`;
+                    orderText += `运费: 0.00￥\n`;
+                }
+                orderText += `总价：${grandTotal.toFixed(2)}￥`;
+
+                document.body.removeChild(modal);
+                showOrderModal(orderText);
+            });
+
+            modal.addEventListener("click", (e) => {
+                if (e.target === modal) {
+                    document.body.removeChild(modal);
+                }
+            });
+        }
+
+        function renderDeliveryFields(container, pickupNotice) {
+            container.innerHTML = "";
+            container.style.display = "block";
+
+            // Dimension label
+            const dimLabel = document.createElement("label");
+            dimLabel.textContent = "配送维度";
+            dimLabel.style.cssText = `color: #aaa; font-size: 0.9rem; margin-bottom: 5px; display: block;`;
+            container.appendChild(dimLabel);
+
+            const dimSelect = document.createElement("select");
+            dimSelect.id = "deliveryDimension";
+            dimSelect.style.cssText = `
+                width: 100%;
+                padding: 10px;
+                background-color: #2a2a2a;
+                color: #fff;
+                border: 1px solid #444;
+                border-radius: 8px;
+                font-size: 1rem;
+                margin-bottom: 15px;
+            `;
+            dimSelect.innerHTML = `
+                <option value="overworld">主世界</option>
+                <option value="nether">地狱</option>
+            `;
+            container.appendChild(dimSelect);
+
+            // Coordinates
+            const coordLabel = document.createElement("label");
+            coordLabel.textContent = "送货坐标";
+            coordLabel.style.cssText = `color: #aaa; font-size: 0.9rem; margin-bottom: 5px; display: block;`;
+            container.appendChild(coordLabel);
+
+            const coordRow = document.createElement("div");
+            coordRow.style.cssText = `display: flex; gap: 10px; margin-bottom: 10px;`;
+
+            const xInput = document.createElement("input");
+            xInput.id = "coordX";
+            xInput.type = "number";
+            xInput.placeholder = "X";
+            xInput.style.cssText = `
+                flex: 1;
+                padding: 10px;
+                background-color: #2a2a2a;
+                color: #fff;
+                border: 1px solid #444;
+                border-radius: 8px;
+                font-size: 1rem;
+            `;
+
+            const zInput = document.createElement("input");
+            zInput.id = "coordZ";
+            zInput.type = "number";
+            zInput.placeholder = "Z";
+            zInput.style.cssText = `
+                flex: 1;
+                padding: 10px;
+                background-color: #2a2a2a;
+                color: #fff;
+                border: 1px solid #444;
+                border-radius: 8px;
+                font-size: 1rem;
+            `;
+
+            coordRow.appendChild(xInput);
+            coordRow.appendChild(zInput);
+            container.appendChild(coordRow);
+
+            // Warning & fee display area
+            const infoArea = document.createElement("div");
+            infoArea.id = "deliveryInfoArea";
+            infoArea.style.cssText = `margin-bottom: 15px;`;
+            container.appendChild(infoArea);
+
+            // Receiver ID
+            const receiverLabel = document.createElement("label");
+            receiverLabel.textContent = "收货人ID";
+            receiverLabel.style.cssText = `color: #aaa; font-size: 0.9rem; margin-bottom: 5px; display: block;`;
+            container.appendChild(receiverLabel);
+
+            const receiverInput = document.createElement("input");
+            receiverInput.id = "receiverId";
+            receiverInput.type = "text";
+            receiverInput.placeholder = "填写自己的ID以辨认收货人，如果是离线用户记得加上||";
+            receiverInput.style.cssText = `
+                width: 100%;
+                padding: 10px;
+                background-color: #2a2a2a;
+                color: #fff;
+                border: 1px solid #444;
+                border-radius: 8px;
+                font-size: 1rem;
+                margin-bottom: 15px;
+            `;
+            container.appendChild(receiverInput);
+
+            // Add real-time calculation listeners
+            const updateInfo = () => {
+                const x = parseFloat(xInput.value);
+                const z = parseFloat(zInput.value);
+                const dim = dimSelect.value;
+                infoArea.innerHTML = "";
+
+                if (isNaN(x) || isNaN(z)) return;
+
+                const distance = Math.sqrt(x * x + z * z);
+                let fee = 0;
+
+                // Warnings
+                if (dim === "overworld") {
+                    if (distance < 1500) {
+                        const warning = document.createElement("div");
+                        warning.style.cssText = `
+                            background-color: #ff9800;
+                            color: #000;
+                            padding: 10px;
+                            border-radius: 8px;
+                            font-size: 0.85rem;
+                            margin-bottom: 10px;
+                        `;
+                        warning.textContent = "⚠ 此位置距离00较近，容易被他人截货，如果您是萌新，强烈建议您到距离主世界出生点2000格开外";
+                        infoArea.appendChild(warning);
+                    }
+
+                    if (distance > 80000) {
+                        fee = (distance - 80000) / 10000 * 0.5;
+                    }
+                } else {
+                    if (distance < 400) {
+                        const warning = document.createElement("div");
+                        warning.style.cssText = `
+                            background-color: #ff9800;
+                            color: #000;
+                            padding: 10px;
+                            border-radius: 8px;
+                            font-size: 0.85rem;
+                            margin-bottom: 10px;
+                        `;
+                        warning.textContent = "⚠ 此位置距离00较近，容易被他人截货，强烈建议您到距离地狱出生点500格开外";
+                        infoArea.appendChild(warning);
+                    }
+
+                    if (distance > 10000) {
+                        fee = (distance - 10000) / 1250 * 0.5;
+                    }
+                }
+
+                // Fee display
+                const feeDisplay = document.createElement("div");
+                feeDisplay.style.cssText = `
+                    background-color: #2a2a2a;
+                    border: 1px solid #444;
+                    padding: 10px;
+                    border-radius: 8px;
+                    color: #fff;
+                    font-size: 0.9rem;
+                `;
+                feeDisplay.innerHTML = `
+                    距离: <strong>${distance.toFixed(1)}</strong> 格<br>
+                    运费: <strong style="color: ${fee > 0 ? '#ff9800' : '#4CAF50'}">${fee.toFixed(2)}￥</strong>
+                `;
+                infoArea.appendChild(feeDisplay);
+            };
+
+            xInput.addEventListener("input", updateInfo);
+            zInput.addEventListener("input", updateInfo);
+            dimSelect.addEventListener("change", updateInfo);
+        }
+
+        function showOrderModal(orderText) {
+            const modal = document.createElement("div");
+            modal.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background-color: rgba(0, 0, 0, 0.8);
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                z-index: 3000;
+                padding: 20px;
+            `;
+            
+            const modalContent = document.createElement("div");
+            modalContent.style.cssText = `
+                background-color: #1a1a1a;
+                border-radius: 15px;
+                padding: 25px;
+                width: 100%;
+                max-width: 400px;
+                max-height: 80vh;
+                overflow-y: auto;
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            `;
+            
+            const title = document.createElement("h2");
+            title.textContent = "订单内容";
+            title.style.cssText = `
+                color: #fff;
+                margin-bottom: 20px;
+                text-align: center;
+                font-size: 1.5rem;
+            `;
+            
+            const textArea = document.createElement("textarea");
+            textArea.value = orderText;
+            textArea.style.cssText = `
+                width: 100%;
+                min-height: 150px;
+                padding: 15px;
+                background-color: #2a2a2a;
+                color: #fff;
+                border: 1px solid #444;
+                border-radius: 10px;
+                font-size: 1rem;
+                resize: none;
+                margin-bottom: 15px;
+            `;
+            textArea.readOnly = true;
+            
+            const copyBtn = document.createElement("button");
+            copyBtn.textContent = "复制订单";
+            copyBtn.style.cssText = `
+                width: 100%;
+                padding: 12px;
+                background-color: #00BCD4;
+                color: #000;
+                border: none;
+                border-radius: 10px;
+                font-size: 1rem;
+                font-weight: bold;
+                cursor: pointer;
+                margin-bottom: 10px;
+                transition: background-color 0.3s;
+            `;
+            
+            const closeBtn = document.createElement("button");
+            closeBtn.textContent = "关闭";
+            closeBtn.style.cssText = `
+                width: 100%;
+                padding: 12px;
+                background-color: #444;
+                color: #fff;
+                border: none;
+                border-radius: 10px;
+                font-size: 1rem;
+                cursor: pointer;
+                transition: background-color 0.3s;
+            `;
+            
+            const instructions = document.createElement("p");
+            instructions.textContent = "请将订单内容发送给QQ群1014424628内群主私聊窗口";
+            instructions.style.cssText = `
+                color: #aaa;
+                font-size: 0.9rem;
+                margin-top: 15px;
+                text-align: center;
+            `;
+            
+            copyBtn.addEventListener("click", () => {
+                textArea.select();
+                textArea.setSelectionRange(0, 99999);
+                
+                if (navigator.clipboard) {
+                    navigator.clipboard.writeText(orderText).then(() => {
+                        copyBtn.textContent = "已复制!";
+                        copyBtn.style.backgroundColor = "#4CAF50";
+                        setTimeout(() => {
+                            document.body.removeChild(modal);
+                        }, 1500);
+                    }).catch(() => {
+                        fallbackCopy(textArea);
+                    });
+                } else {
+                    fallbackCopy(textArea);
+                }
+            });
+            
+            function fallbackCopy(textArea) {
+                try {
+                    document.execCommand("copy");
+                    copyBtn.textContent = "已复制!";
+                    copyBtn.style.backgroundColor = "#4CAF50";
+                    setTimeout(() => {
+                        document.body.removeChild(modal);
+                    }, 1500);
+                } catch (err) {
+                    alert("复制失败，请手动选择文本复制");
+                }
+            }
+            
+            closeBtn.addEventListener("click", () => {
+                document.body.removeChild(modal);
+            });
+            
+            modal.addEventListener("click", (e) => {
+                if (e.target === modal) {
+                    document.body.removeChild(modal);
+                }
+            });
+            
+            modalContent.appendChild(title);
+            modalContent.appendChild(textArea);
+            modalContent.appendChild(copyBtn);
+            modalContent.appendChild(closeBtn);
+            modalContent.appendChild(instructions);
+            modal.appendChild(modalContent);
+            document.body.appendChild(modal);
+            
+            textArea.select();
+        }
+    </script>
+
+    <footer class="site-footer">
+        <div class="footer-content">
+            <p>2026 | 3C3U.org 物资商店</p>
+            <p>
+                本网站源码：
+                <a href="https://github.com/voxelcove-org/voxelcove-site" 
+                   target="_blank" 
+                   rel="noopener noreferrer"
+                   class="github-link">
+                    Github
+                </a>
+                上次更新：2026-12-15
+            </p>
         </div>
-        <ul class="facts">
-          <li><span>域名</span><code>voxelcove.org</code></li>
-          <li><span>托管</span><code>GitHub Pages</code></li>
-          <li><span>技术</span><code>单文件 HTML</code></li>
-          <li><span>更新</span><code>手动推送</code></li>
-        </ul>
-      </div>
-    </div>
-  </section>
-</main>
-
-<footer>
-  <div class="foot">
-    <span>© 2026 Voxelcove</span>
-    <span><a href="mailto:hello@voxelcove.org">hello@voxelcove.org</a></span>
-  </div>
-</footer>
+    </footer>
 </body>
 </html>
