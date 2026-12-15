@@ -298,7 +298,7 @@ footer a.qq-link{font-size:13.5px}
 <div class="modal" id="modal">
   <div class="modal-card">
     <h3>生成订单</h3>
-    <p class="tip">填好坐标和玩家 ID，系统自动算配送费，复制文案发给群主或管理员即可。</p>
+    <p class="tip">填好玩家 ID 与坐标（选随机坐标自取可跳过），系统自动算配送费，复制文案发给群主或管理员即可。</p>
     <div class="f-row">
       <div class="f-field"><label>玩家 ID</label><input id="player" placeholder="游戏内 ID"></div>
       <div class="f-field"><label>所在世界</label>
@@ -825,11 +825,12 @@ function filtered(){
     (!q || p.name.toLowerCase().includes(q) || p.cat.includes(q))
   );
 }
-function priceSuffixOf(p){
-  if (p.cat === 'KIT') return '元/套';
-  if (p.boxPrice == null && p.unitPrice != null) return '元/' + p.unit;
-  return '元/盒';
+function unitWord(p){
+  if (p.cat === 'KIT') return '套';
+  if (p.boxPrice == null && p.unitPrice != null) return p.unit;
+  return '盒';
 }
+function priceSuffixOf(p){ return '元/' + unitWord(p); }
 function renderGrid(){
   const list = filtered();
   $('shown').textContent = list.length;
@@ -955,7 +956,7 @@ function buildOrder(){
     ...(pickup ? [] : [`距离：${si.d.toFixed(0)} 格`]),
     ''
   ];
-  const body = lines.map(l => `- ${l.p.name} × ${l.qty}（${money(l.unit)}/盒）= ${money(l.sum)} 元`);
+  const body = lines.map(l => `- ${l.p.name} × ${l.qty}（${money(l.unit)}/${unitWord(l.p)}）= ${money(l.sum)} 元`);
   const tail = [
     '',
     `商品合计：${money(sub)} 元`,
