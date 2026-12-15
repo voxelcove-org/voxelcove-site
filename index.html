@@ -164,6 +164,9 @@ footer a.qq-link{font-size:13.5px}
   border:1px solid var(--line);border-radius:12px;padding:11px 13px;font-size:14px;font-family:inherit;outline:none;background:#fafaf8
 }
 .f-field input:focus,.f-field select:focus,.f-field textarea:focus{border-color:var(--green);background:#fff}
+.f-field input:disabled{background:#eef0ed;color:#9aa59f;cursor:not-allowed}
+.f-field.off label{color:#a8b2ac}
+.f-field.off label::after{content:'（自取无需填）';font-weight:500;color:#b3bcb6}
 .fee-box{background:#f4f7f4;border:1px dashed rgba(57,92,70,.4);border-radius:14px;padding:14px 16px;font-size:13.5px;line-height:1.9;color:#3c4e44;margin-bottom:14px}
 .fee-box b{color:var(--green-deep)}
 .order-text{width:100%;min-height:150px;border:1px solid var(--line);border-radius:14px;padding:14px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.65;background:#fafaf8;resize:vertical}
@@ -303,8 +306,8 @@ footer a.qq-link{font-size:13.5px}
       </div>
     </div>
     <div class="f-row">
-      <div class="f-field"><label>坐标 X</label><input id="px" type="number" placeholder="例如 1200"></div>
-      <div class="f-field"><label>坐标 Z</label><input id="pz" type="number" placeholder="例如 -850"></div>
+      <div class="f-field" id="fx"><label>坐标 X</label><input id="px" type="number" placeholder="例如 1200"></div>
+      <div class="f-field" id="fz"><label>坐标 Z</label><input id="pz" type="number" placeholder="例如 -850"></div>
     </div>
     <div class="f-row">
       <div class="f-field"><label>配送方式</label>
@@ -925,7 +928,7 @@ function shipInfo(){
   const pay = totals().pay;
   const x = Number($('px').value || 0), z = Number($('pz').value || 0);
   const d = Math.sqrt(x * x + z * z);
-  if (mode === 'pickup') return { d, fee: 0, text: '随机坐标自取，运费全免' };
+  if (mode === 'pickup') return { d: 0, fee: 0, text: '随机坐标自取，运费全免（坐标由管理员在主世界 3 万格内随机分配）' };
   const big = pay >= BIG_ORDER;
   const free = big ? (world === 'overworld' ? FREE_BIG_MAIN : FREE_BIG_NETHER) : 0;
   const per = world === 'overworld' ? PER_MAIN : PER_NETHER;
@@ -940,13 +943,16 @@ function buildOrder(){
   const worldName = $('world').value === 'overworld' ? '主世界' : '地狱';
   const player = $('player').value.trim() || '（待填）';
   const note = $('note').value.trim();
+  const pickup = $('shipMode').value === 'pickup';
   const head = [
     '3C3U 物资商店 · 订单',
     `玩家：${player}`,
     `世界：${worldName}`,
-    `坐标：${$('px').value || '?'} , ${$('pz').value || '?'}`,
-    `配送：${$('shipMode').value === 'pickup' ? '随机坐标自取' : '送上门'}`,
-    `距离：${si.d.toFixed(0)} 格`,
+    pickup
+      ? '坐标：随机分配（自取，主世界 3 万格内）'
+      : `坐标：${$('px').value || '?'} , ${$('pz').value || '?'}`,
+    `配送：${pickup ? '随机坐标自取' : '送上门'}`,
+    ...(pickup ? [] : [`距离：${si.d.toFixed(0)} 格`]),
     ''
   ];
   const body = lines.map(l => `- ${l.p.name} × ${l.qty}（${money(l.unit)}/盒）= ${money(l.sum)} 元`);
@@ -967,6 +973,18 @@ function refreshModal(){
   $('feeBox').innerHTML = `${si.text}<br>商品 ${money(pay)} 元 + 配送费 ${money(si.fee)} 元 = <b>${money(pay + si.fee)} 元</b>`;
   $('orderText').value = buildOrder();
 }
+function syncShipMode(){
+  const pickup = $('shipMode').value === 'pickup';
+  [['fx','px','例如 1200'], ['fz','pz','例如 -850']].forEach(([fid, iid, ph]) => {
+    const input = $(iid);
+    input.disabled = pickup;
+    input.placeholder = pickup ? '自取无需填写' : ph;
+    if (pickup) input.value = '';
+    const box = $(fid);
+    if (box) box.classList.toggle('off', pickup);
+  });
+  refreshModal();
+}
 
 /* ---------- 交互 ---------- */
 function toast(msg){
@@ -975,7 +993,7 @@ function toast(msg){
 }
 function openCart(){ $('cart').classList.add('on'); $('overlay').classList.add('on'); }
 function closeCart(){ $('cart').classList.remove('on'); $('overlay').classList.remove('on'); }
-function openModal(){ $('modal').classList.add('on'); refreshModal(); }
+function openModal(){ $('modal').classList.add('on'); syncShipMode(); }
 function closeModal(){ $('modal').classList.remove('on'); }
 
 $('openCart').onclick = openCart;
@@ -988,7 +1006,8 @@ $('copyOrder').onclick = async () => {
   try { await navigator.clipboard.writeText(text); toast('订单已复制，去私信群主吧'); }
   catch (e) { $('orderText').select(); document.execCommand('copy'); toast('订单已复制'); }
 };
-['player','px','pz','world','shipMode','note'].forEach(id => {
+$('shipMode').addEventListener('change', syncShipMode);
+['player','px','pz','world','note'].forEach(id => {
   $(id).addEventListener('input', refreshModal);
   $(id).addEventListener('change', refreshModal);
 });
