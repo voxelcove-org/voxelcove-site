@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voxelcove</title>
+<meta name="description" content="Voxelcove — 个人站点">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b1220'/%3E%3Cpath d='M8 10l8-4 8 4v12l-8 4-8-4z' fill='none' stroke='%234fe3c1' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#080c14;
+    --bg-soft:#0d1421;
+    --line:rgba(120,150,190,.16);
+    --ink:#e8eef8;
+    --ink-dim:#8ea3bf;
+    --accent:#4fe3c1;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Inter","Helvetica Neue",Helvetica,Arial,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;
+    line-height:1.7;
+    overflow-x:hidden;
+  }
+  a{color:inherit;text-decoration:none}
+
+  /* 背景网格 */
+  .grid-bg{
+    position:fixed;inset:0;z-index:0;pointer-events:none;
+    background-image:
+      linear-gradient(var(--line) 1px,transparent 1px),
+      linear-gradient(90deg,var(--line) 1px,transparent 1px);
+    background-size:64px 64px;
+    mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 30%,transparent 78%);
+    -webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 30%,transparent 78%);
+  }
+  .glow{
+    position:fixed;top:-30vh;left:50%;transform:translateX(-50%);
+    width:min(1100px,120vw);height:70vh;z-index:0;pointer-events:none;
+    background:radial-gradient(circle at 50% 50%,rgba(79,227,193,.16),transparent 62%);
+    filter:blur(10px);
+  }
+
+  /* 导航 */
+  header{
+    position:sticky;top:0;z-index:10;
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    background:rgba(8,12,20,.72);
+    border-bottom:1px solid var(--line);
+  }
+  .nav{
+    max-width:1080px;margin:0 auto;padding:0 24px;height:62px;
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+  }
+  .brand{display:flex;align-items:center;gap:10px;font-weight:600;letter-spacing:.14em;font-size:13px}
+  .brand svg{width:20px;height:20px;display:block}
+  .nav ul{display:flex;align-items:center;gap:26px;list-style:none;font-size:13.5px;color:var(--ink-dim)}
+  .nav ul a{transition:color .2s}
+  .nav ul a:hover{color:var(--ink)}
+  @media (max-width:640px){ .nav ul{gap:16px;font-size:12.5px} .brand span{display:none} }
+
+  main{position:relative;z-index:1}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+
+  /* Hero */
+  .hero{padding:clamp(72px,14vh,140px) 0 clamp(60px,10vh,110px)}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:9px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);
+    border:1px solid rgba(79,227,193,.32);border-radius:999px;
+    padding:6px 13px;margin-bottom:30px;background:rgba(79,227,193,.05);
+  }
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+  h1{
+    font-size:clamp(46px,9.5vw,104px);
+    line-height:.95;letter-spacing:-.03em;font-weight:600;
+    background:linear-gradient(180deg,#ffffff 30%,#7f95b3 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .hero p.lead{
+    margin-top:26px;max-width:520px;font-size:clamp(15px,2vw,17px);color:var(--ink-dim);
+  }
+  .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:38px}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:11px 20px;border-radius:9px;font-size:14px;font-weight:500;
+    border:1px solid var(--line);color:var(--ink-dim);
+    transition:all .22s;
+  }
+  .btn:hover{color:var(--ink);border-color:rgba(120,150,190,.4)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#04140f;font-weight:600}
+  .btn.primary:hover{filter:brightness(1.08);color:#04140f}
+
+  /* 卡片 */
+  section{padding:clamp(48px,8vh,86px) 0;border-top:1px solid var(--line)}
+  .sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:34px}
+  .sec-head h2{font-size:19px;font-weight:600;letter-spacing:.01em}
+  .sec-head .num{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:11.5px;color:var(--accent);letter-spacing:.1em;
+  }
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+  .card{
+    background:linear-gradient(180deg,rgba(13,20,33,.9),rgba(13,20,33,.5));
+    border:1px solid var(--line);border-radius:14px;padding:26px 24px;
+    transition:border-color .25s,transform .25s;
+  }
+  .card:hover{border-color:rgba(79,227,193,.35);transform:translateY(-2px)}
+  .card h3{font-size:15px;font-weight:600;margin-bottom:9px;display:flex;align-items:center;gap:9px}
+  .card h3 .tag{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:10px;font-weight:400;letter-spacing:.08em;color:var(--ink-dim);
+    border:1px solid var(--line);border-radius:4px;padding:2px 6px;
+  }
+  .card p{font-size:13.5px;color:var(--ink-dim)}
+
+  /* 关于 */
+  .about{display:grid;grid-template-columns:1.15fr .85fr;gap:44px;align-items:start}
+  @media (max-width:760px){ .about{grid-template-columns:1fr;gap:28px} }
+  .about p{color:var(--ink-dim);font-size:14.5px;margin-bottom:14px;max-width:60ch}
+  .facts{list-style:none;border-left:1px solid var(--line);padding-left:22px}
+  .facts li{padding:11px 0;font-size:13.5px;color:var(--ink-dim);display:flex;justify-content:space-between;gap:18px;border-bottom:1px dashed rgba(120,150,190,.14)}
+  .facts li:last-child{border-bottom:0}
+  .facts code{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:12.5px;color:var(--accent);
+  }
+
+  /* 页脚 */
+  footer{border-top:1px solid var(--line);padding:34px 0 44px;position:relative;z-index:1}
+  .foot{
+    max-width:1080px;margin:0 auto;padding:0 24px;
+    display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;
+    font-size:12.5px;color:var(--ink-dim);
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  .foot a:hover{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="grid-bg"></div>
+<div class="glow"></div>
+
+<header>
+  <nav class="nav">
+    <a class="brand" href="#top">
+      <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <path d="M8 10l8-4 8 4v12l-8 4-8-4z" stroke="#4fe3c1" stroke-width="2"/>
+        <path d="M8 10l8 4 8-4M16 14v12" stroke="#4fe3c1" stroke-width="1.4" opacity=".55"/>
+      </svg>
+      <span>VOXELCOVE</span>
+    </a>
+    <ul>
+      <li><a href="#work">项目</a></li>
+      <li><a href="#about">关于</a></li>
+      <li><a href="mailto:hello@voxelcove.org">联系</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="top">
+  <!-- ===== Hero ===== -->
+  <div class="wrap hero">
+    <div class="eyebrow"><span class="dot"></span>site under construction</div>
+    <h1>Voxelcove</h1>
+    <p class="lead">一个正在搭建中的个人站点。目前这里只有骨架，内容会一点点填进来。</p>
+    <div class="actions">
+      <a class="btn primary" href="#work">看看里面有什么</a>
+      <a class="btn" href="mailto:hello@voxelcove.org">写封信</a>
+    </div>
+  </div>
+
+  <!-- ===== 项目 ===== -->
+  <section id="work">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="num">01</span>
+        <h2>项目</h2>
+      </div>
+      <div class="cards">
+        <div class="card">
+          <h3>第一个项目<span class="tag">soon</span></h3>
+          <p>占位卡片。把你做成的东西放进来：一个小工具、一段实验、一个写了一半的念头。</p>
+        </div>
+        <div class="card">
+          <h3>第二个项目<span class="tag">soon</span></h3>
+          <p>占位卡片。可以用两三行说清它解决什么问题，再加一个能点进去的链接。</p>
+        </div>
+        <div class="card">
+          <h3>第三个项目<span class="tag">soon</span></h3>
+          <p>占位卡片。不必凑满三个，没东西的时候删掉比硬编一个更好。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 关于 ===== -->
+  <section id="about">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="num">02</span>
+        <h2>关于</h2>
+      </div>
+      <div class="about">
+        <div>
+          <p>Voxelcove 是一个个人空间的名字，取自 voxel（体素）和 cove（小海湾）。</p>
+          <p>这个页面目前是一个静态站点，托管在 GitHub Pages 上，绑定的是自己的域名。没有后端，没有数据库，改一版就推送一版。</p>
+        </div>
+        <ul class="facts">
+          <li><span>域名</span><code>voxelcove.org</code></li>
+          <li><span>托管</span><code>GitHub Pages</code></li>
+          <li><span>技术</span><code>单文件 HTML</code></li>
+          <li><span>更新</span><code>手动推送</code></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="foot">
+    <span>© 2026 Voxelcove</span>
+    <span><a href="mailto:hello@voxelcove.org">hello@voxelcove.org</a></span>
+  </div>
+</footer>
+</body>
+</html>
