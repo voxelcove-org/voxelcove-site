@@ -2,6 +2,20 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'; worker-src 'none'; upgrade-insecure-requests">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <script>
+        (function () {
+            try {
+                if (window.top !== window.self) {
+                    window.top.location = window.self.location.href;
+                    document.documentElement.innerHTML = '';
+                }
+            } catch (e) {
+                document.documentElement.innerHTML = '';
+            }
+        })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" href="icon.png" type="image/x-icon">
     <link rel="shortcut icon" href="icon.png" type="image/x-icon">
@@ -959,7 +973,7 @@
             <div class="intro-content">
                 <h1 class="store-title">3C3U.org | 物资商店</h1>
                 <ul class="store-notice">
-                    <li>商店QQ群：3c3u Sour Shop <a href="https://qm.qq.com/q/9kREnv9HsA" target="_blank" rel="noopener" class="join-link">点击加入</a></li>
+                    <li>商店QQ群：3c3u Sour Shop <a href="https://qm.qq.com/q/9kREnv9HsA" target="_blank" rel="noopener noreferrer" class="join-link">点击加入</a></li>
                     <li>起送价为8元，配送坐标主世界8w格内免配送费，超出按0.5元/w格计算收费</li>
                     <li>买物资优先找群主，上学日不在线则找管理员。</li>
                     <li>与群内他人交易需谨防上当受骗，出事概不负责</li>
