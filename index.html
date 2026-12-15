@@ -99,7 +99,7 @@ header{position:sticky;top:0;z-index:60;background:rgba(57,92,70,.97);backdrop-f
 .price-row{display:flex;align-items:flex-end;justify-content:space-between;margin-top:auto;padding-top:12px}
 .price{font-size:22px;font-weight:800;color:var(--green-deep)}
 .price small{font-size:12px;font-weight:600;color:#8b968f;margin-left:3px}
-.price-sub{font-size:12px;color:#8b968f;margin-top:2px}
+.price-sub{font-size:11.5px;color:#8b968f;margin-top:2px;line-height:1.5}
 .add{width:38px;height:38px;border-radius:12px;background:var(--green);color:#fff;font-size:20px;line-height:1;display:grid;place-items:center;transition:.16s}
 .add:hover{background:var(--green-deep)}
 .add.done{background:var(--yellow);color:var(--green-deep)}
@@ -321,54 +321,34 @@ footer li{list-style:none;font-size:13.5px;opacity:.85;margin-bottom:9px}
 <script>
 const PRODUCTS = [
  {
-  "name": "旅行 KIT",
+  "name": "空地 KIT",
   "cat": "KIT",
-  "unit": "组",
+  "unit": "套",
   "unitPrice": null,
-  "boxPrice": 1.5,
-  "isNew": false,
-  "note": "",
-  "image": "images/2.png"
- },
- {
-  "name": "生存 KIT",
-  "cat": "KIT",
-  "unit": "组",
-  "unitPrice": null,
-  "boxPrice": 2.5,
-  "isNew": false,
-  "note": "",
-  "image": "images/3.png"
- },
- {
-  "name": "PvP Kit",
-  "cat": "KIT",
-  "unit": "组",
-  "unitPrice": null,
-  "boxPrice": 3,
-  "isNew": false,
-  "note": "",
+  "boxPrice": 9,
+  "isNew": true,
+  "note": "赠：神龟 1 盒 · 力量 1 盒 · 图腾 3 盒 · 烟花 3 盒",
   "image": "images/4.png"
  },
  {
-  "name": "空战 KIT(默认致密,无风暴)",
+  "name": "空战 KIT",
   "cat": "KIT",
-  "unit": "组",
+  "unit": "套",
   "unitPrice": null,
-  "boxPrice": 5,
-  "isNew": false,
-  "note": "",
+  "boxPrice": 7,
+  "isNew": true,
+  "note": "赠：图腾 3 盒 · 烟花 3 盒 · 空战补给 1 盒",
   "image": "images/8.png"
  },
  {
-  "name": "空战补给",
+  "name": "长毛 KIT",
   "cat": "KIT",
-  "unit": "组",
+  "unit": "套",
   "unitPrice": null,
-  "boxPrice": 1,
-  "isNew": false,
-  "note": "",
-  "image": "images/7.png"
+  "boxPrice": 5,
+  "isNew": true,
+  "note": "赠：图腾 3 盒 · 烟花 3 盒",
+  "image": "images/3.png"
  },
  {
   "name": "末影水晶",
@@ -495,7 +475,7 @@ const PRODUCTS = [
   "cat": "旅行",
   "unit": "组",
   "unitPrice": 0.5,
-  "boxPrice": 10,
+  "boxPrice": 7,
   "isNew": false,
   "note": "",
   "image": "images/elytra_full.png"
@@ -535,7 +515,7 @@ const PRODUCTS = [
   "cat": "建筑",
   "unit": "组",
   "unitPrice": null,
-  "boxPrice": 4,
+  "boxPrice": 2,
   "isNew": false,
   "note": "",
   "image": "images/emerald_block.png"
@@ -795,40 +775,10 @@ const PRODUCTS = [
   "cat": "材料",
   "unit": "组",
   "unitPrice": 1.5,
-  "boxPrice": 25,
+  "boxPrice": 30,
   "isNew": false,
   "note": "",
   "image": "images/ominous_trial_key.png"
- },
- {
-  "name": "赭黄蛙明灯",
-  "cat": "建筑",
-  "unit": "组",
-  "unitPrice": null,
-  "boxPrice": 3,
-  "isNew": false,
-  "note": "",
-  "image": "images/ochre_froglight.png"
- },
- {
-  "name": "青翠蛙明灯",
-  "cat": "建筑",
-  "unit": "组",
-  "unitPrice": null,
-  "boxPrice": 3,
-  "isNew": false,
-  "note": "",
-  "image": "images/verdant_froglight.png"
- },
- {
-  "name": "珠光蛙明灯",
-  "cat": "建筑",
-  "unit": "组",
-  "unitPrice": null,
-  "boxPrice": 3,
-  "isNew": false,
-  "note": "",
-  "image": "images/pearlescent_froglight.png"
  }
 ];
 
@@ -876,7 +826,7 @@ function renderGrid(){
     const priceSuffix = p.cat === 'KIT' ? '元/套' : '元/盒';
     const sub = (p.unitPrice != null && p.boxPrice != null && p.unitPrice !== p.boxPrice)
       ? `单价 ${money(p.unitPrice)} 元/${p.unit}`
-      : (p.unitPrice != null && p.boxPrice == null ? '按' + p.unit + '计价' : '整盒价');
+      : (p.note ? p.note : (p.unitPrice != null && p.boxPrice == null ? '按' + p.unit + '计价' : '整盒价'));
     return `<article class="card">
       <div class="pic">${p.isNew ? '<span class="tag-new">NEW</span>' : ''}<img src="${p.image}" alt="${p.name}" loading="lazy"></div>
       <span class="tag-cat">${p.cat}</span>
@@ -1045,7 +995,5 @@ renderCart();
 </script>
 </body>
 </html>
-
-
 
 
